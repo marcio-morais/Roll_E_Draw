@@ -17,6 +17,8 @@
 <script>
 // Old room links pointed at the root (/?sala=CODE): the game now lives in /jogar/.
 if (/[?&]sala=/.test(location.search)) location.replace("/jogar/" + location.search);
+// only rollanddraw.com.br (without www) is registered for Facebook Login
+if (location.hostname.startsWith("www.")) location.replace(location.href.replace("//www.", "//"));
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

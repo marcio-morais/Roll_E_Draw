@@ -112,6 +112,12 @@ Rotas do Worker:
 | `DELETE /api/me` | apaga a conta |
 | `GET /api/avatar/<id>` | foto do jogador |
 | `POST /auth/facebook/delete` | callback de exclusão de dados do Facebook (`signed_request`) |
+| `GET /auth/facebook?amigos=1` | pede também `user_friends` (`auth_type=rerequest`) e atualiza os amigos |
+| `GET /api/friends` | amigos que também jogam: `{ granted, syncedAt, friends: [{ id, name, firstName, avatar }] }` |
+| `GET /api/challenges` | desafios recebidos (pendentes) e enviados (últimos 10 min) |
+| `POST /api/challenges` | `{ to: <id> }` cria um desafio e devolve `{ id, code }`; só entre amigos |
+| `POST /api/challenges/<id>/accept` | aceita e devolve o código da sala |
+| `POST /api/challenges/<id>/decline` | recusa |
 
 ### Configurar o app no Facebook (uma vez)
 
@@ -130,6 +136,19 @@ Rotas do Worker:
 5. Publique o app (modo Ao vivo) para que outras pessoas consigam entrar. Enquanto estiver em desenvolvimento, só quem tem papel no app (administrador, testador) consegue logar.
 
 Para testar local, crie `.dev.vars` (já está no `.gitignore`) com `FB_APP_ID=...` e `FB_APP_SECRET=...` e adicione `http://localhost:8787/auth/facebook/callback` nas URIs de redirecionamento.
+
+### Convidar e desafiar amigos
+
+- **Convidar (sem login):** o ícone de avião de papel na sala abre o compartilhamento do celular (`navigator.share`). No computador, abre o Send Dialog do Messenger com o link da sala (`app_id` vem de `/api/me`; o `redirect_uri` é `/fechar/`, que fecha o popup). Se nada disso der, o link é copiado.
+- **Desafiar (com login):** na tela inicial, o ícone de amigos abre a lista. A primeira vez pede a permissão `user_friends` ao Facebook. O Worker lê `/me/friends` (paginando), cruza com os jogadores cadastrados e guarda os vínculos nos dois sentidos em `friendships`; o token não é guardado. O botão de atualizar refaz esse login.
+- O Facebook só devolve amigos que também usam o app e também deram `user_friends`. Em modo de desenvolvimento, só quem tem papel no app (administrador, testador). Para publicar para todo mundo, `user_friends` precisa passar pelo App Review da Meta.
+- Quem desafia cria a sala e espera; o amigo recebe um aviso (consulta a cada 15 s com a aba visível) e entra na sala ao aceitar. Desafios expiram em 10 minutos.
+- Segurança: o servidor só aceita desafio entre amigos, exige `Origin` do próprio site em todo POST, limita 5 desafios por minuto e 3 pendentes por pessoa, e nunca envia o ID do Facebook ao navegador. Excluir a conta apaga amizades (dos dois lados) e desafios.
+- Tabelas: `migrations/0002_friends_challenges.sql` (o Worker também cria sozinho).
+
+### www
+
+Só `rollanddraw.com.br` (sem www) está cadastrado na Meta, e o `redirect_uri` usa o domínio da página. O Worker redireciona `www` nas rotas `/auth/*` e `/api/*`, e a landing e o jogo redirecionam por JavaScript. Para cobrir tudo no servidor, crie uma Redirect Rule no Cloudflare: Rules, Redirect Rules, "Redirect from WWW to root" (modelo pronto), com status 301 e "Preserve query string".
 
 ### Como funciona o online
 
