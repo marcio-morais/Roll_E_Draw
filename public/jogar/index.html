@@ -348,6 +348,8 @@ body[data-skin=fliperama]{--p2:#ffd23f;--p3:#7cff4f;--p4:#ff8a3d;--p5:#8f7bff}
 .factions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
 .factions button{font:22px "Patrick Hand",cursive;border:2.5px solid #1f2a44;border-radius:12px;padding:8px 16px;box-shadow:3px 3px 0 #1f2a44;cursor:pointer;color:#1f2a44;background:#c9f0ff;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .factions .fbb{background:#1877f2;color:#fff}
+.nin{width:100%;box-sizing:border-box;font:26px "Patrick Hand",cursive;color:#1f2a44;background:#fff;border:2.5px solid #1f2a44;border-radius:12px;padding:8px 12px;margin-top:4px}.nin:focus{outline:3px solid #7fc8ff;outline-offset:1px}
+.factions .ngo{background:#fff6b8}
 .ftoast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;width:min(420px,calc(100% - 24px));box-sizing:border-box;display:flex;align-items:center;gap:12px;background:#fff6b8;border:2.5px solid #1f2a44;border-radius:14px;box-shadow:4px 5px 0 #1f2a44;padding:10px 12px;color:#1f2a44;font:20px "Patrick Hand",cursive}
 .ftoast span{flex:1;min-width:0}.ftoast .yes{background:#d4f5dc}.ftoast .no{background:#ffd6e4}
 #hacct .av{width:38px;height:38px;border-radius:50%;border:2.5px solid #1f2a44;object-fit:cover;display:block;box-shadow:2px 2px 0 #1f2a44}
@@ -816,6 +818,12 @@ html.sala .home{display:none}
   <ul class="flist" id="flist"></ul>
   <div class="factions" id="factions"></div>
 </div></div>
+<div class="fpanel" id="npanel" hidden role="dialog" aria-modal="true" aria-labelledby="ntitle"><form class="fcard" id="nform" autocomplete="off">
+  <div class="fhead"><h3 id="ntitle">Como você se chama?</h3></div>
+  <p class="fmsg" id="nmsg">Seu nome aparece para quem está na sala.</p>
+  <input class="nin" id="nin" maxlength="14" placeholder="Seu nome" aria-label="Seu nome" enterkeyhint="go">
+  <div class="factions"><button type="submit" class="ngo">Entrar na sala</button><button type="button" class="fbb" id="nfb" hidden>Usar meu Facebook</button></div>
+</form></div>
 <div class="ftoast" id="ftoast" hidden role="alert"></div>
 <div class="wrap">
   <div class="top"><h1>Roll &amp; Draw</h1><button id="home-btn" aria-label="Início" title="Início"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button id="new" aria-label="Novo jogo" title="Novo jogo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button><button id="undo" aria-label="Desfazer" title="Desfazer"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px"><path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="cardsbtn" aria-haspopup="dialog" aria-label="Minhas cartas" title="Minhas cartas" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="11" height="16" rx="2" transform="rotate(-10 8.5 13)"/><rect x="9" y="3" width="11" height="16" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M14.5 7.5l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="currentColor" stroke="none"/></svg><span class="cbadge" id="cbadge"></span></button><button id="helpbtn" aria-haspopup="dialog" aria-label="Como jogar" title="Como jogar"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button><button id="opts" aria-haspopup="dialog" aria-label="Opções" title="Opções"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
@@ -1157,7 +1165,7 @@ function ensureScores(){if(builtNp===st.np&&$("pl0"))return;builtNp=st.np;const 
   el.innerHTML=st.names.map((_,p)=>`<div class="pl" id="pl${p}" style="--c:var(--p${p})"><input id="n${p}" maxlength="14" aria-label="Nome do jogador ${p+1}"><span class="sc" id="s${p}">0</span><span class="tag" id="t${p}"></span><span class="cn" id="c${p}"></span></div>`).join("");
   st.names.forEach((nm,p)=>{const i=$("n"+p);i.value=nm;i.oninput=()=>nameInput(p,i)})}
 function nameInput(p,i){if(net.on&&net.seat!==p){i.value=st.names[p];return}
-  st.names[p]=i.value.trim()||"Jogador "+(p+1);if(!st.kinds[p])store.set("dots.n"+p,i.value);render();if(net.on)net.sendName()}
+  st.names[p]=i.value.trim()||"Jogador "+(p+1);if(net.on)store.set("dots.n0",i.value);else if(!st.kinds[p])store.set("dots.n"+p,i.value);render();if(net.on)net.sendName()}
 function kindsFromStore(np){return Array.from({length:np},(_,p)=>p===0?0:+(store.get("dots.k"+p,"0")))}
 function nameFor(p,kind){return kind?"PC "+(p+1):store.get("dots.n"+p,DEF_NAMES[p])}
 function buildMenuNames(){const np=+$("np").value,box=$("mnames");if(!box)return;const kinds=kindsFromStore(np),locked=net.on;
@@ -1436,13 +1444,35 @@ function netUi(){
   else{netEl.msg.innerHTML="";const t=document.createElement("span");t.textContent=net.ready?"Sala ":"Sala criada. Mande o link: ";const c=document.createElement("span");c.className="code";c.textContent=net.code;netEl.msg.append(t,c)}
   netEl.mk.disabled=netEl.join.disabled=!canNet();
 }
-function connect(code,seat){
-  if(!canNet())return;
+/* Online rooms need a real name: use the saved one, else the Facebook first name, else ask once. */
+const meReq=canNet()?fetch("/api/me",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null);
+const savedName=()=>String(store.get("dots.n0","")).trim();
+async function ensureName(){
+  if(savedName())return;
+  const d=await meReq;
+  if(d&&d.user&&d.user.firstName){store.set("dots.fbuid",String(d.user.id));store.set("dots.n0",d.user.firstName);return}
+  await askName(!!(d&&d.login));
+}
+function askName(fbOn){return new Promise(done=>{
+  const pn=$("npanel"),inp=$("nin"),fb=$("nfb");
+  fb.hidden=!fbOn;fb.onclick=()=>{location.href="/auth/facebook?volta="+encodeURIComponent(location.pathname+location.search)};
+  $("nmsg").textContent="Seu nome aparece para quem está na sala.";inp.value="";pn.hidden=false;setTimeout(()=>inp.focus(),50);
+  $("nform").onsubmit=e=>{e.preventDefault();const v=inp.value.trim().slice(0,14);
+    if(!v){$("nmsg").textContent="Escreva seu nome para entrar.";inp.focus();return}
+    store.set("dots.n0",v);pn.hidden=true;done()};
+})}
+let joining=0;
+async function connect(code,seat){
+  if(!canNet()||joining)return;
+  joining=1;try{await ensureName()}finally{joining=0}
+  connectNow(code,seat);
+}
+function connectNow(code,seat){
   clearTimeout(cpuTimer);history=[];
   Object.assign(net,{on:true,seat,code,ready:false,got:0});
-  const myName=seat===0?(store.get("dots.n0","Marcio")||"Jogador"):store.get("dots.n0",""),np=+$("np").value;
+  const myName=savedName()||"Jogador",np=+$("np").value;
   if(seat===0){st=fresh(+$("size").value,"net",Array.from({length:np},(_,p)=>p?"Jogador "+(p+1):myName));st.seq=1;st.seats={[net.me]:0}}
-  else{st=fresh(+$("size").value,"net",["Anfitrião",myName||"Você"]);st.seq=0;st.seats={}}
+  else{st=fresh(+$("size").value,"net",["Anfitrião",myName]);st.seq=0;st.seats={}}
   builtNp=0;
   try{window.history.replaceState(null,"","?sala="+code);sessionStorage.setItem("dots.seat."+code,String(seat));sessionStorage.setItem("dots.me."+code,net.me)}catch(e){}
   const ch=net.ch=wsChannel(code);
@@ -1730,7 +1760,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
   }
 
   if(!canNet())return;
-  fetch("/api/me",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{
+  meReq.then(d=>{
     if(!d||!d.login)return;
     appId=d.appId||null;
     user=d.user;paint();
