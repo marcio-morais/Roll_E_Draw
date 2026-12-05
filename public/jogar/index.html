@@ -38,7 +38,7 @@ h1{font:400 clamp(32px,6vw,44px)/1.05 "Patrick Hand",cursive;margin:4px 0 12px;l
 .status{font:400 22px/1.2 "Patrick Hand",cursive;margin:0 0 6px;min-height:27px;color:var(--ink)}
 .status b{font-weight:400;color:var(--c)}
 #board{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.e{stroke-linecap:round;stroke-width:9;stroke:transparent;transition:stroke .15s}
+.e{stroke-linecap:round;stroke-width:9;stroke:transparent;transition:stroke .15s;pointer-events:none}
 .hit{stroke:transparent;stroke-width:34;cursor:pointer}
 .hit:hover+.e.free{stroke:color-mix(in srgb,var(--c) 35%,transparent)}
 .e.last{animation:draw .35s ease-out}
