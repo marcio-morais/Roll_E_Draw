@@ -8,6 +8,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<script>/* room links open the room directly: keep the start screen hidden until the script decides */if(/[?&]sala=/.test(location.search))document.documentElement.classList.add("sala")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&family=Orbitron:wght@800&family=Pirata+One&family=Fredoka:wght@700&family=Baloo+2:wght@800&family=Grandstander:wght@800&family=Press+Start+2P&family=Cinzel:wght@700;900&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -618,38 +619,53 @@ body[data-skin=pirata] .cardfx .big.tcard.timg{width:min(240px,62vw)}
 
 
 /* ===== responsive: wide screens (tablet landscape, PC, TV) =====
-   phone layout above stays as is; on wide screens the game uses three columns:
-   players on the left, the board as big as the screen height in the middle, dice on the right */
+   phone layout stays as is; on wide screens the board takes the whole left side at full height,
+   and a column on the right holds the title, buttons, scores and dice */
 #board{max-height:min(70svh,640px)}
 @media (min-width:960px) and (min-aspect-ratio:5/4){
-  .wrap{max-width:min(1680px,100%);padding:14px 24px 18px;display:grid;grid-template-columns:minmax(210px,280px) minmax(0,1fr) minmax(250px,320px);grid-template-rows:auto auto auto 1fr;column-gap:24px;align-items:start;min-height:100svh}
-  .wrap>.top{grid-column:1/-1;grid-row:1;margin-bottom:10px}
-  .wrap>.scores{grid-column:1;grid-row:2;grid-template-columns:minmax(0,1fr)!important;gap:10px;margin:0}
-  .wrap>.net{grid-column:1;grid-row:3;margin:12px 0 0;flex-direction:column;align-items:stretch}
-  .wrap>.net .msg{flex:none}
-  .wrap>.net input{width:100%}
-  .wrap>.sheet{grid-column:2;grid-row:2/5;justify-self:center;width:100%;max-width:calc(100svh - 40px)}
-  .wrap>.dock,.wrap>.cardbar{grid-column:3;grid-row:2;margin:0}
-  .wrap>.ctrl{grid-column:3;grid-row:3;margin-top:10px}
+  .wrap{max-width:none;height:100svh;padding:12px 20px;display:grid;grid-template-columns:minmax(0,calc(100svh - 30px)) minmax(280px,340px);justify-content:center;grid-template-rows:auto auto auto auto auto 1fr;column-gap:20px;align-items:start;overflow:hidden}
+  .wrap>.top{grid-column:2;grid-row:1;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .wrap>.top h1{flex:1 0 100%;margin:0;font-size:38px}
+  .wrap>.scores{grid-column:2;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;margin:0 0 10px}
+  .wrap>.dock,.wrap>.cardbar{grid-column:2;grid-row:3;margin:0}
+  .wrap>.net{grid-column:2;grid-row:4;margin:10px 0 0}
+  .wrap>.net .msg{flex:1 1 100%}
+  .wrap>.ctrl{grid-column:2;grid-row:5;margin-top:10px}
   .wrap>.ctrl:not(:has(:not(.sp):not([hidden]))){display:none}
-  #board{max-height:calc(100svh - 215px)}
-  .bwrap{max-height:calc(100svh - 190px)}
-  /* players: one card per row, bigger score */
-  .scores .pl{padding:12px 14px}
-  .scores .pl .sc{font-size:46px}
-  .scores.many .pl{padding:8px 12px}
-  .scores.many .tag{display:block}
-  .scores.many .pl .sc{font-size:34px}
+  .wrap>.sheet{grid-column:1;grid-row:1/-1;justify-self:center;width:100%;max-width:calc(100svh - 30px);max-height:calc(100svh - 24px)}
+  #board{max-height:calc(100svh - 112px)}
+  .bwrap{max-height:calc(100svh - 108px)}
+  .zoom{position:absolute;top:12px;right:14px;margin:0;z-index:4}
+  .zoom button{min-height:36px;min-width:40px}
+  /* scores: two per row, compact */
+  .scores .pl{padding:8px 10px}
+  .scores .pl .sc{font-size:34px}
+  .scores .pl .tag{display:none}
+  .scores.many .pl .sc{font-size:28px}
   /* dice: big die on top, sum under it, rolled dice and hint below */
-  .dock{grid-template-columns:minmax(0,1fr)!important;justify-items:center;row-gap:12px;padding:18px 14px 16px;text-align:center}
-  .rollbtn{grid-column:1!important;grid-row:1!important;width:150px;height:150px}
-  .rollbtn .cube{transform:scale(2)}
-  .rollbtn:active:not(:disabled) .cube{transform:scale(1.85)}
-  .dsum{grid-column:1!important;grid-row:2!important;font-size:84px}
+  .dock{grid-template-columns:minmax(0,1fr)!important;justify-items:center;row-gap:10px;padding:16px 12px 14px;text-align:center}
+  .rollbtn{grid-column:1!important;grid-row:1!important;width:140px;height:140px}
+  .rollbtn .cube{transform:scale(1.9)}
+  .rollbtn:active:not(:disabled) .cube{transform:scale(1.75)}
+  .dsum{grid-column:1!important;grid-row:2!important;font-size:76px}
   .dock .dice{grid-column:1!important;grid-row:3!important;justify-content:center}
-  .dock .die{width:44px;height:44px}
+  .dock .die{width:42px;height:42px}
   .dock .die.pip i{width:8px;height:8px}
   .hint{grid-column:1!important;grid-row:4!important;white-space:normal;text-align:center}
+  /* options: wide box, two columns of settings, themes in a bigger grid */
+  .menu{padding:24px}
+  .mbox{width:min(1080px,100%)}
+  .mbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:36px;align-items:start}
+  .mbody>.mnote,.mbody>.how{grid-column:1/-1}
+  .mbody>.mnote{grid-row:1}
+  .mbody>.grp{grid-column:1}
+  .mbody>.grp:has(#g-np){grid-row:2}.mbody>.grp:has(#g-size){grid-row:3}.mbody>#g-level-wrap{grid-row:4}.mbody>.grp:has(#g-rule){grid-row:5}.mbody>#g-dicen-wrap{grid-row:6}
+  .mbody>.grp:has(#g-skin){grid-column:2;grid-row:2/5}
+  .mbody>.grp:has(#g-sound),.mbody>.grp:has(#g-dsnd),.mbody>.grp:has(#g-music){grid-column:2}
+  .mbody>.grp:has(#g-sound){grid-row:5}.mbody>.grp:has(#g-dsnd){grid-row:6}.mbody>.grp:has(#g-music){grid-row:7}
+  .mbody>.how{grid-row:8}
+  .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .tile .pv{height:56px}
   /* start screen: title and drawing on the left, choices on the right */
   .home{align-items:center}
   .home::before{left:max(30px,calc(50% - 520px))}
@@ -664,28 +680,31 @@ body[data-skin=pirata] .cardfx .big.tcard.timg{width:min(240px,62vw)}
   .hmsg{grid-column:2;grid-row:4}
   .hfoot{grid-column:2;grid-row:5;align-self:start;flex-wrap:wrap}
 }
-/* tablet landscape and small laptops: narrower side columns so the board gets the room */
-@media (min-width:960px) and (max-width:1299px) and (min-aspect-ratio:5/4){
-  .wrap{grid-template-columns:minmax(170px,210px) minmax(0,1fr) minmax(190px,230px);column-gap:16px;padding:12px 16px 14px}
-  .rollbtn{width:120px;height:120px}
-  .rollbtn .cube{transform:scale(1.6)}
-  .dsum{font-size:64px}
-  .scores .pl .sc{font-size:38px}
+/* short wide screens (laptops ~650px tall): smaller die so everything fits on the right */
+@media (min-width:960px) and (min-aspect-ratio:5/4) and (max-height:760px){
+  .wrap>.top h1{font-size:30px}
+  .rollbtn{width:104px;height:104px}
+  .rollbtn .cube{transform:scale(1.45)}
+  .dsum{font-size:58px}
+  .dock{row-gap:6px;padding:10px}
+  .dock .die{width:36px;height:36px}
 }
 /* big TVs and monitors: a bit more of everything */
-@media (min-width:1700px) and (min-aspect-ratio:5/4){
-  .wrap{grid-template-columns:minmax(260px,340px) minmax(0,1fr) minmax(300px,380px);column-gap:36px}
-  .top h1{font-size:52px}
+@media (min-width:1700px) and (min-aspect-ratio:5/4) and (min-height:900px){
+  .wrap{grid-template-columns:minmax(0,1fr) minmax(340px,420px);column-gap:32px}
+  .wrap>.top h1{font-size:52px}
   #home-btn,.top #opts,.top #undo,.top #new,.top #cardsbtn{width:56px;height:56px}
+  .scores .pl .sc{font-size:44px}
   .rollbtn{width:180px;height:180px}
   .rollbtn .cube{transform:scale(2.4)}
   .dsum{font-size:100px}
 }
+html.sala .home{display:none}
 </style>
 </head>
 <body data-skin="caderno">
 <div id="scene" aria-hidden="true"></div>
-<div class="home" id="home" hidden><div class="hcol">
+<div class="home" id="home"><div class="hcol">
   <h2 class="htitle">Roll &amp;<br><span>Draw</span></h2>
   <p class="hsub">Quem fechar mais quadradinhos ganha!</p>
   <div id="hboard"></div>
@@ -1044,7 +1063,11 @@ function buildMenuNames(){const np=+$("np").value,box=$("mnames");if(!box)return
   const anyPc=kinds.some(k=>k);const lw=$("g-level-wrap");if(lw)lw.hidden=!anyPc||locked}
 // --- big boards: scroll + zoom; cells never get smaller than a finger ---
 let zoomPx=0;
-function layoutBoard(W){const wrap=$("bwrap"),avail=wrap.clientWidth||320,minCell=zoomPx||Math.max(30,Math.min(44,avail/9));
+const WIDE=matchMedia("(min-width:960px) and (min-aspect-ratio:5/4)"),FINE=matchMedia("(pointer:fine)");
+addEventListener("resize",()=>{if(st)layoutBoard()});
+function layoutBoard(W){const wrap=$("bwrap"),avail=wrap.clientWidth||320;
+  // wide screens: shrink cells so the whole board fits the screen height (mouse can aim at smaller cells)
+  const fit=Math.min(avail,innerHeight-112),minCell=zoomPx||(WIDE.matches?Math.max(FINE.matches?18:26,Math.min(44,fit/(st.n+1))):Math.max(30,Math.min(44,avail/9)));
   const need=st.n*minCell+minCell,big=need>avail+2;svg.style.width=big?need+"px":"100%";svg.style.maxWidth=big?"none":"";
   svg.style.maxHeight=big?"none":"";wrap.classList.toggle("big",big);$("zoom").hidden=!(st.n>8)}
 $("zin").onclick=()=>{const avail=$("bwrap").clientWidth;zoomPx=Math.min(64,(zoomPx||Math.max(30,avail/9))*1.25);render()};
@@ -1417,7 +1440,8 @@ function start(data){
   syncDiceUi();
   netUi();
   const q=new URLSearchParams(location.search).get("sala");
-  if(!(q&&canNet())&&!(data&&data.st&&data.st.edges))showHome();
+  if(!(q&&canNet())&&!(data&&data.st&&data.st.edges))showHome();else hideHome();
+  document.documentElement.classList.remove("sala");
   if(q&&canNet()){const c=q.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);let seat=-1;try{seat=sessionStorage.getItem("dots.seat."+c)==="0"?0:-1;net.me=sessionStorage.getItem("dots.me."+c)||net.me}catch(e){}$("mode").value="net";connect(c,seat)}
 }
 window.claude?.hot?.snapshot?.(()=>({st,history:history.slice(-30)}));
