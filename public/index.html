@@ -132,6 +132,7 @@ h2 u{text-decoration:underline wavy var(--pink);text-underline-offset:10px;text-
 footer{padding:40px 0 max(28px,env(safe-area-inset-bottom));font-size:18px;color:var(--soft)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
 footer a{text-decoration:underline wavy var(--pink);text-underline-offset:5px}
+@media(max-width:600px){footer .wrap{justify-content:center;text-align:center}footer a[href*="github"]{flex-basis:100%}}
 
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:10px 18px;box-shadow:3px 4px 0 var(--ink);z-index:5;font-size:19px;max-width:calc(100% - 40px);text-align:center}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
