@@ -12,6 +12,8 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "roll-and-draw", "database_id": "38b3b3ff-5fd1-49c2-b7a5-5968015f943f" }
   ],
+  // Hourly cleanup of expired challenges, old rate-limit counters and expired sessions (src/auth.js cleanup)
+  "triggers": { "crons": ["17 * * * *"] },
   // Pull request previews (`wrangler preview`) use their own database, never production's.
   // Each preview gets its own Durable Object namespace automatically; the binding must be repeated here.
   "previews": {

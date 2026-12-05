@@ -5,7 +5,7 @@ import { currentUser, ensureSchema, json, publicUser, randomToken } from "./auth
 const CHALLENGE_TTL = 10 * 60 * 1000; // a challenge waits 10 minutes
 const MAX_PENDING = 3;                // open challenges sent by one player
 const CREATE_PER_MIN = 5;             // challenges created per player per minute
-const READ_PER_MIN = 30;              // list calls per player per minute (polling is every 15 s)
+const READ_PER_MIN = 30;              // list calls per player per minute (polling is every 15 s), counted in memory
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // same alphabet as room codes in the game
 
 function roomCode() {
@@ -21,8 +21,19 @@ async function allow(env, key, limit) {
      ON CONFLICT(key, window) DO UPDATE SET count = count + 1
      RETURNING count`
   ).bind(key, window).first();
-  if (Math.random() < 0.02) await env.DB.prepare("DELETE FROM rate_limits WHERE window < ?").bind(window - 5).run();
-  return row.count <= limit;
+  return row.count <= limit; // old windows are removed by the hourly cleanup (auth.js)
+}
+
+// Reads are only limited per worker instance, in memory: polling would otherwise write to D1
+// every 15 s per player. It is a soft guard; writes (challenges) use the D1 counter above.
+const readHits = new Map();
+function allowRead(userId) {
+  const window = Math.floor(Date.now() / 60000);
+  const key = `${userId}:${window}`;
+  const n = (readHits.get(key) || 0) + 1;
+  readHits.set(key, n);
+  if (readHits.size > 5000) for (const k of readHits.keys()) if (!k.endsWith(`:${window}`)) readHits.delete(k);
+  return n <= READ_PER_MIN;
 }
 
 const person = row => publicUser({ id: row.uid, name: row.name, has_avatar: row.has_avatar, last_login: row.last_login });
@@ -44,8 +55,6 @@ async function listFriends(env, me) {
 
 async function listChallenges(env, me) {
   const now = Date.now();
-  // old rows are not needed after a day
-  if (Math.random() < 0.05) await env.DB.prepare("DELETE FROM challenges WHERE expires_at < ?").bind(now - 86400000).run();
   const incoming = await env.DB.prepare(
     `SELECT c.id, c.expires_at, u.id AS uid, u.name, u.avatar IS NOT NULL AS has_avatar, u.last_login
        FROM challenges c JOIN users u ON u.id = c.from_user
@@ -102,6 +111,14 @@ async function createChallenge(request, env, me) {
   return json({ id, code, expiresAt: now + CHALLENGE_TTL }, 201);
 }
 
+// Only the challenger can cancel, and only while nobody answered (e.g. they left the room).
+async function cancelChallenge(env, me, id) {
+  const row = await env.DB.prepare(
+    "UPDATE challenges SET status = 'cancelled' WHERE id = ? AND from_user = ? AND status = 'pending' RETURNING id"
+  ).bind(id, me.id).first();
+  return row ? json({ ok: true }) : json({ error: "not found" }, 404);
+}
+
 async function answerChallenge(env, me, id, accept) {
   const now = Date.now();
   const row = await env.DB.prepare(
@@ -119,7 +136,7 @@ export async function handleSocial(request, env, url) {
   const m = request.method;
   const isFriends = p === "/api/friends";
   const isList = p === "/api/challenges";
-  const answer = p.match(/^\/api\/challenges\/([\w-]{8,40})\/(accept|decline)$/);
+  const answer = p.match(/^\/api\/challenges\/([\w-]{8,40})\/(accept|decline|cancel)$/);
   if (!isFriends && !isList && !answer) return null;
 
   if (!env.DB) return json({ error: "not configured" }, 503);
@@ -130,10 +147,11 @@ export async function handleSocial(request, env, url) {
   if (!me) return json({ error: "not logged in" }, 401);
 
   if (m === "GET" && (isFriends || isList)) {
-    if (!(await allow(env, `read:${me.id}`, READ_PER_MIN))) return json({ error: "too many requests" }, 429);
+    if (!allowRead(me.id)) return json({ error: "too many requests" }, 429);
     return isFriends ? listFriends(env, me) : listChallenges(env, me);
   }
   if (m === "POST" && isList) return createChallenge(request, env, me);
+  if (m === "POST" && answer && answer[2] === "cancel") return cancelChallenge(env, me, answer[1]);
   if (m === "POST" && answer) return answerChallenge(env, me, answer[1], answer[2] === "accept");
   return json({ error: "method not allowed" }, 405);
 }

@@ -262,16 +262,21 @@ async function callback(request, env, url) {
 
   let target = back;
   if (wantsFriends) {
+    // true / false / null (Graph error): links are only removed when Facebook clearly says "not granted"
     const granted = await hasPermission(tok.access_token, "user_friends");
-    if (granted) await syncFriends(env, user.id, tok.access_token);
-    else await env.DB.batch([ // permission declined or removed: forget the old links too
+    let result = "erro";
+    if (granted === true) result = (await syncFriends(env, user.id, tok.access_token)) === null ? "erro" : "ok";
+    else if (granted === false) {
+      result = "negado";
+      await env.DB.batch([ // permission declined or removed: forget the old links too
       env.DB.prepare("DELETE FROM friendships WHERE user_id = ? OR friend_id = ?").bind(user.id, user.id),
       env.DB.prepare(
         `INSERT INTO friend_syncs (user_id, granted, synced_at) VALUES (?, 0, ?)
          ON CONFLICT(user_id) DO UPDATE SET granted = 0, synced_at = excluded.synced_at`
-      ).bind(user.id, Date.now()),
-    ]);
-    target = withParam(back, "amigos", granted ? "ok" : "negado");
+        ).bind(user.id, Date.now()),
+      ]);
+    }
+    target = withParam(back, "amigos", result);
   }
   // the access token is not stored anywhere: it is dropped here
   const session = await startSession(env, user.id, url);
@@ -284,23 +289,38 @@ function withParam(path, key, value) {
   return u.pathname + u.search;
 }
 
+// true = granted, false = declined or missing, null = Graph error (unknown: change nothing)
 async function hasPermission(accessToken, name) {
-  const r = await fetch(`${GRAPH}/me/permissions?access_token=${encodeURIComponent(accessToken)}`).then(r => r.json()).catch(() => null);
-  return !!r?.data?.some(p => p.permission === name && p.status === "granted");
+  const r = await graphJson(`${GRAPH}/me/permissions?access_token=${encodeURIComponent(accessToken)}`);
+  if (!r || !Array.isArray(r.data)) return null;
+  return r.data.some(p => p.permission === name && p.status === "granted");
+}
+
+// Graph GET that returns null on network errors, non-2xx answers or { error } bodies.
+async function graphJson(url) {
+  try {
+    const res = await fetch(url);
+    const body = await res.json();
+    return res.ok && body && !body.error ? body : null;
+  } catch {
+    return null;
+  }
 }
 
 // Reads /me/friends (only friends who also use this app and granted user_friends) and stores the
 // links both ways. Friendship is symmetric, so this user's old links are replaced in both directions.
+// All pages are read first: if any page fails, nothing is changed and null is returned.
 const MAX_FRIEND_PAGES = 50;
 async function syncFriends(env, userId, accessToken) {
   const fbIds = [];
   let next = `${GRAPH}/me/friends?fields=id&limit=100&access_token=${encodeURIComponent(accessToken)}`;
   for (let page = 0; next && page < MAX_FRIEND_PAGES; page++) {
-    const r = await fetch(next).then(r => r.json()).catch(() => null);
-    if (!r || !Array.isArray(r.data)) break;
+    const r = await graphJson(next);
+    if (!r || !Array.isArray(r.data)) return null;
     for (const f of r.data) if (f && typeof f.id === "string") fbIds.push(f.id);
     next = typeof r.paging?.next === "string" && r.paging.next.startsWith("https://graph.facebook.com/") ? r.paging.next : null;
   }
+  if (next) return null; // more than MAX_FRIEND_PAGES pages: do not store a partial list
   const friendIds = [];
   for (let i = 0; i < fbIds.length; i += 90) { // D1 allows 100 bound parameters per query
     const chunk = fbIds.slice(i, i + 90);
@@ -409,7 +429,9 @@ export async function handleAuth(request, env) {
   if (p === "/api/me" && m === "GET") {
     const u = await currentUser(request, env);
     // the app id is public (it shows up in every Facebook dialog URL); the secret never leaves the worker
-    return json({ login: fbReady(env), appId: fbReady(env) ? env.FB_APP_ID : null, user: u ? publicUser(u) : null });
+    let friendsGranted = false;
+    if (u) friendsGranted = !!(await env.DB.prepare("SELECT granted FROM friend_syncs WHERE user_id = ?").bind(u.id).first())?.granted;
+    return json({ login: fbReady(env), appId: fbReady(env) ? env.FB_APP_ID : null, user: u ? publicUser(u) : null, friendsGranted });
   }
   if (p === "/api/me" && m === "DELETE") {
     if (!sameOrigin(request, url)) return json({ error: "forbidden" }, 403);
@@ -427,4 +449,17 @@ export async function handleAuth(request, env) {
 
   if (p.startsWith("/auth/") || p.startsWith("/api/")) return json({ error: "not found" }, 404);
   return null;
+}
+
+// Cron Trigger (wrangler.jsonc "triggers"): hourly cleanup, so the privacy policy promises hold
+// without depending on traffic.
+export async function cleanup(env) {
+  if (!env.DB) return;
+  await ensureSchema(env.DB);
+  const now = Date.now();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM challenges WHERE expires_at < ?").bind(now - 3600 * 1000),
+    env.DB.prepare("DELETE FROM rate_limits WHERE window < ?").bind(Math.floor(now / 60000) - 5),
+    env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now),
+  ]);
 }

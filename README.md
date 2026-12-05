@@ -118,6 +118,7 @@ Rotas do Worker:
 | `POST /api/challenges` | `{ to: <id> }` cria um desafio e devolve `{ id, code }`; só entre amigos |
 | `POST /api/challenges/<id>/accept` | aceita e devolve o código da sala |
 | `POST /api/challenges/<id>/decline` | recusa |
+| `POST /api/challenges/<id>/cancel` | cancela (só quem desafiou, enquanto pendente); o jogo chama ao sair da sala |
 
 ### Configurar o app no Facebook (uma vez)
 
@@ -145,6 +146,9 @@ Para testar local, crie `.dev.vars` (já está no `.gitignore`) com `FB_APP_ID=.
 - Quem desafia cria a sala e espera; o amigo recebe um aviso (consulta a cada 15 s com a aba visível) e entra na sala ao aceitar. Desafios expiram em 10 minutos.
 - Segurança: o servidor só aceita desafio entre amigos, exige `Origin` do próprio site em todo POST, limita 5 desafios por minuto e 3 pendentes por pessoa, e nunca envia o ID do Facebook ao navegador. Excluir a conta apaga amizades (dos dois lados) e desafios.
 - Tabelas: `migrations/0002_friends_challenges.sql` (o Worker também cria sozinho).
+- Se a Graph API falhar (permissões ou qualquer página de `/me/friends`), nada é alterado e o jogo mostra um aviso; os vínculos só são apagados quando o Facebook diz que `user_friends` foi recusado.
+- O aviso de desafio (polling) só roda para quem autorizou a lista de amigos. O limite de leituras é contado em memória, sem escrever no D1.
+- Um Cron Trigger de hora em hora (`triggers` no `wrangler.jsonc`) apaga desafios vencidos, contadores antigos e sessões expiradas.
 
 ### www
 
