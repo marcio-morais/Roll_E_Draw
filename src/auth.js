@@ -129,7 +129,7 @@ function publicUser(u) {
     id: u.id,
     name: u.name,
     firstName: firstName(u.name),
-    avatar: u.has_avatar ? `/api/avatar/${u.id}?v=${u.last_login}` : null,
+    avatar: u.has_avatar ? `/api/avatar/${u.id}?v=${u.last_login}-2` : null, // "-2": skip images cached before the BLOB fix
   };
 }
 
@@ -271,7 +271,9 @@ async function avatar(env, id) {
   await ensureSchema(env.DB);
   const row = await env.DB.prepare("SELECT avatar, avatar_type FROM users WHERE id = ?").bind(id).first();
   if (!row?.avatar) return new Response("Not found", { status: 404 });
-  return new Response(row.avatar, {
+  // D1 returns BLOB columns as an array of numbers, not as bytes
+  const bytes = row.avatar instanceof ArrayBuffer ? new Uint8Array(row.avatar) : Uint8Array.from(row.avatar);
+  return new Response(bytes, {
     headers: { "content-type": row.avatar_type || "image/jpeg", "cache-control": "public, max-age=86400" },
   });
 }
