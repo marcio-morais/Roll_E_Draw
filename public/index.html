@@ -25,8 +25,8 @@ if (/[?&]sala=/.test(location.search)) location.replace("/jogar/" + location.sea
 :root{--ink:#1f2a44;--soft:#5a6680;--pink:#e0457b;--blue:#2f6fd6;--yellow:#fff6b8;--sky:#c9f0ff;--rose:#ffd6e4;--mint:#d4f5dc;--paper:#fdfbf4;--line:#bcd3ee}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;color:var(--ink);font:20px/1.45 "Patrick Hand",cursive;background:var(--paper) repeating-linear-gradient(transparent 0 25px,var(--line) 25px 26.5px);background-position:0 18px}
-body::before{content:"";position:fixed;top:0;bottom:0;left:max(18px,calc(50% - 560px));width:2px;background:#f2a3a3;pointer-events:none;z-index:0}
+body{margin:0;color:var(--ink);font:20px/1.45 "Patrick Hand",cursive;background:var(--paper) repeating-linear-gradient(transparent 0 25px,var(--line) 25px 26.5px) 0 18px fixed}
+body::before{content:"";position:fixed;top:0;bottom:0;left:max(18px,calc(50% - 560px));width:2px;background:#f2a3a3;pointer-events:none;z-index:5}
 main,header,footer{position:relative;z-index:1}
 a{color:inherit}
 .wrap{width:min(1080px,100%);margin:0 auto;padding:0 22px 0 34px}
@@ -34,7 +34,10 @@ a{color:inherit}
 
 /* header */
 .logo{white-space:nowrap}@media(max-width:420px){.hello{display:none}}
-header{position:sticky;top:0;z-index:4;background:rgba(253,251,244,.94);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:2px solid rgba(31,42,68,.12)}
+/* the header is cut from the same sheet: same ruled paper, pinned to the viewport so the lines match */
+header{position:sticky;top:0;z-index:4;background:var(--paper) repeating-linear-gradient(transparent 0 25px,var(--line) 25px 26.5px) 0 18px fixed;transition:box-shadow .2s}
+header .wrap{min-height:70px} /* ends on a ruled line */
+header.scrolled{box-shadow:0 7px 9px -7px rgba(31,42,68,.35)}
 header .wrap{display:flex;align-items:center;gap:12px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:6px}
 .logo{font:700 32px/1 Caveat,cursive;text-decoration:none;transform:rotate(-2deg);display:inline-block}
 .logo span{color:var(--pink)}
@@ -292,6 +295,11 @@ $("strip").innerHTML = THEMES.map(([id, name]) => `<figure><img src="/img/temas/
     auto = setInterval(() => { if (document.hidden) return; strip.scrollLeft >= maxScroll() - 4 ? go(0) : go(current() + 1); }, 3500);
   sync();
 })();
+
+// Header shadow only once the page has scrolled under it.
+const hdr = document.querySelector("header");
+const onScroll = () => hdr.classList.toggle("scrolled", scrollY > 4);
+addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
 // Messages coming back from the login.
 const MSG = { cancelado: "Login cancelado. Dá para jogar sem conta, tudo bem!", erro: "Não deu para entrar com o Facebook. Tente de novo daqui a pouco.", indisponivel: "O login com Facebook ainda não está ligado." };
