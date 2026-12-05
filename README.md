@@ -66,12 +66,30 @@ Você precisa do Node.js 18 ou mais novo e de uma conta gratuita no Cloudflare.
 npm install
 npx wrangler login     # só na primeira vez, abre o navegador
 npm run dev            # testa em http://localhost:8787
-npm run deploy         # publica em https://jogo-pontinhos.<sua-conta>.workers.dev
+npm run deploy         # publica em https://roll-and-draw.<sua-conta>.workers.dev
 ```
 
-- Para mudar o endereço, troque `"name"` em `wrangler.jsonc` antes do deploy.
+- O Worker se chama `roll-and-draw` (campo `"name"` em `wrangler.jsonc`).
+- Também dá para publicar sem a linha de comando. No painel do Cloudflare, vá em Workers & Pages, depois Create, depois Import a repository, e escolha este repositório. Use `npx wrangler deploy` como comando de deploy. A cada push na `main` o jogo é publicado de novo.
 - As salas usam Durable Objects com SQLite, que estão incluídos no plano gratuito.
 - Uma sala fica guardada por 1 dia depois que todos saem.
+
+### Domínio próprio (rollanddraw.com.br)
+
+1. Adicione o domínio ao Cloudflare (Websites, depois Add a domain) e troque os nameservers no registro.br pelos que o Cloudflare indicar. A propagação pode levar algumas horas.
+2. No painel, abra o Worker `roll-and-draw`, vá em Settings e depois em Domains & Routes, e adicione os Custom domains `rollanddraw.com.br` e `www.rollanddraw.com.br`. O Cloudflare cria o DNS e o certificado HTTPS sozinho.
+3. Opcional: para fixar isso no código, acrescente em `wrangler.jsonc`:
+
+   ```jsonc
+   "routes": [
+     { "pattern": "rollanddraw.com.br", "custom_domain": true },
+     { "pattern": "www.rollanddraw.com.br", "custom_domain": true }
+   ]
+   ```
+
+   Só faça isso depois que o domínio estiver ativo no Cloudflare. Antes disso, o deploy falha.
+
+O online funciona em qualquer um desses endereços, porque a página abre a sala no mesmo host (`wss://<host>/ws/<código>`).
 
 ### Como funciona o online
 
