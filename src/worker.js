@@ -1,5 +1,7 @@
-// Roll & Draw (jogo dos pontinhos): static page + one Durable Object per online room.
+// Roll & Draw (jogo dos pontinhos): static pages (landing at /, game at /jogar/),
+// Facebook login (/auth/*, /api/*) and one Durable Object per online room.
 import { DurableObject } from "cloudflare:workers";
+import { handleAuth } from "./auth.js";
 
 const MAX_MSG = 64 * 1024;
 
@@ -40,6 +42,8 @@ export default {
       const id = env.ROOMS.idFromName(m[1].toUpperCase());
       return env.ROOMS.get(id).fetch(request);
     }
+    const auth = await handleAuth(request, env);
+    if (auth) return auth;
     return new Response("Not found", { status: 404 }); // assets are served before the worker runs
   },
 };

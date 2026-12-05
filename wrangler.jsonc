@@ -7,5 +7,10 @@
   "durable_objects": {
     "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  // Users and login sessions. The tables are created by the worker on first use (see src/auth.js).
+  "d1_databases": [
+    { "binding": "DB", "database_name": "roll-and-draw", "database_id": "38b3b3ff-5fd1-49c2-b7a5-5968015f943f" }
+  ]
+  // Secrets (not in this file): FB_APP_ID and FB_APP_SECRET. See README, "Login com Facebook".
 }

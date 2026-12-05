@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exclusão de dados · Roll &amp; Draw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;color:#1f2a44;font:20px/1.5 "Patrick Hand",cursive;background:#fdfbf4 repeating-linear-gradient(transparent 0 25px,#bcd3ee 25px 26.5px);background-position:0 18px}
+main{width:min(760px,100%);margin:0 auto;padding:24px 22px 48px 34px;box-sizing:border-box}
+.logo{font:700 32px/1 Caveat,cursive;text-decoration:none;color:inherit;display:inline-block;transform:rotate(-2deg)}
+.logo span{color:#e0457b}
+h1{font:700 52px/1 Caveat,cursive;margin:26px 0 8px}
+h2{font:700 34px/1.1 Caveat,cursive;margin:28px 0 4px}
+a{color:#2f6fd6}
+.box{background:#fff;border:2.5px solid #1f2a44;border-radius:14px;box-shadow:3px 4px 0 #1f2a44;padding:14px 18px;margin:18px 0}
+button{font:22px "Patrick Hand",cursive;border:2.5px solid #1f2a44;border-radius:12px;background:#ffd6e4;color:#1f2a44;padding:8px 18px;box-shadow:3px 3px 0 #1f2a44;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<a class="logo" href="/">Roll &amp; <span>Draw</span></a>
+<h1>Exclusão de dados</h1>
+<div class="box" id="status" hidden></div>
+<p>Se você entrou no Roll &amp; Draw com o Facebook, guardamos só o seu nome, a sua foto e o identificador do app (veja a <a href="/privacidade/">política de privacidade</a>). Há dois jeitos de apagar tudo:</p>
+
+<h2>1. Aqui mesmo</h2>
+<div id="here">
+  <p id="need-login">Entre com o Facebook nesta página e toque em "Apagar minha conta". <a href="/auth/facebook?volta=/exclusao-de-dados/">Entrar com Facebook</a></p>
+  <div id="logged" hidden>
+    <p>Você está conectado como <b id="who"></b>.</p>
+    <button id="del">Apagar minha conta</button>
+  </div>
+</div>
+
+<h2>2. Pelo Facebook</h2>
+<p>No Facebook, abra Configurações e privacidade, depois Configurações, depois Apps e sites. Escolha Roll &amp; Draw e toque em Remover. O Facebook avisa o jogo e a sua conta é apagada na hora. Você recebe um código de confirmação, que pode ser conferido nesta página.</p>
+<script>
+{
+const $ = id => document.getElementById(id);
+const code = new URLSearchParams(location.search).get("codigo");
+if (code) fetch("/api/exclusao?codigo=" + encodeURIComponent(code)).then(r => r.json()).then(d => {
+  const s = $("status"); s.hidden = false;
+  s.textContent = d.found ? `Pedido ${code}: seus dados foram apagados em ${new Date(d.at).toLocaleString("pt-BR")}.` : `Não encontramos o pedido ${code}.`;
+}).catch(() => {});
+fetch("/api/me").then(r => r.json()).then(d => {
+  if (!d.user) return;
+  $("need-login").hidden = true; $("logged").hidden = false; $("who").textContent = d.user.name;
+}).catch(() => {});
+$("del").onclick = async () => {
+  if (!confirm("Apagar a sua conta do Roll & Draw? O seu nome e a sua foto saem do jogo.")) return;
+  const r = await fetch("/api/me", { method: "DELETE" }).catch(() => null);
+  const s = $("status"); s.hidden = false;
+  s.textContent = r && r.ok ? "Pronto, a sua conta foi apagada." : "Não deu para apagar agora. Tente de novo.";
+  if (r && r.ok) $("logged").hidden = true;
+};
+}
+</script>
+</main></body>
+</html>
