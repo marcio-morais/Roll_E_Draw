@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roll &amp; Draw</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&family=Orbitron:wght@800&family=Pirata+One&family=Fredoka:wght@700&family=Baloo+2:wght@800&family=Grandstander:wght@800&family=Press+Start+2P&family=Cinzel:wght@700;900&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -612,6 +616,71 @@ body[data-skin=pirata] .cardfx .big.tcard.timg{width:min(240px,62vw)}
 .cardfx.used.go .big.tcard.timg{animation:magicIn .8s cubic-bezier(.2,1.1,.3,1) both}
 @media(prefers-reduced-motion:reduce){.cardfx.go .big.tcard.timg,.cardfx.go .cfx *{animation:none!important}.cfx svg,.cfx .halo{opacity:1}}
 
+
+/* ===== responsive: wide screens (tablet landscape, PC, TV) =====
+   phone layout above stays as is; on wide screens the game uses three columns:
+   players on the left, the board as big as the screen height in the middle, dice on the right */
+#board{max-height:min(70svh,640px)}
+@media (min-width:960px) and (min-aspect-ratio:5/4){
+  .wrap{max-width:min(1680px,100%);padding:14px 24px 18px;display:grid;grid-template-columns:minmax(210px,280px) minmax(0,1fr) minmax(250px,320px);grid-template-rows:auto auto auto 1fr;column-gap:24px;align-items:start;min-height:100svh}
+  .wrap>.top{grid-column:1/-1;grid-row:1;margin-bottom:10px}
+  .wrap>.scores{grid-column:1;grid-row:2;grid-template-columns:minmax(0,1fr)!important;gap:10px;margin:0}
+  .wrap>.net{grid-column:1;grid-row:3;margin:12px 0 0;flex-direction:column;align-items:stretch}
+  .wrap>.net .msg{flex:none}
+  .wrap>.net input{width:100%}
+  .wrap>.sheet{grid-column:2;grid-row:2/5;justify-self:center;width:100%;max-width:calc(100svh - 40px)}
+  .wrap>.dock,.wrap>.cardbar{grid-column:3;grid-row:2;margin:0}
+  .wrap>.ctrl{grid-column:3;grid-row:3;margin-top:10px}
+  .wrap>.ctrl:not(:has(:not(.sp):not([hidden]))){display:none}
+  #board{max-height:calc(100svh - 215px)}
+  .bwrap{max-height:calc(100svh - 190px)}
+  /* players: one card per row, bigger score */
+  .scores .pl{padding:12px 14px}
+  .scores .pl .sc{font-size:46px}
+  .scores.many .pl{padding:8px 12px}
+  .scores.many .tag{display:block}
+  .scores.many .pl .sc{font-size:34px}
+  /* dice: big die on top, sum under it, rolled dice and hint below */
+  .dock{grid-template-columns:minmax(0,1fr)!important;justify-items:center;row-gap:12px;padding:18px 14px 16px;text-align:center}
+  .rollbtn{grid-column:1!important;grid-row:1!important;width:150px;height:150px}
+  .rollbtn .cube{transform:scale(2)}
+  .rollbtn:active:not(:disabled) .cube{transform:scale(1.85)}
+  .dsum{grid-column:1!important;grid-row:2!important;font-size:84px}
+  .dock .dice{grid-column:1!important;grid-row:3!important;justify-content:center}
+  .dock .die{width:44px;height:44px}
+  .dock .die.pip i{width:8px;height:8px}
+  .hint{grid-column:1!important;grid-row:4!important;white-space:normal;text-align:center}
+  /* start screen: title and drawing on the left, choices on the right */
+  .home{align-items:center}
+  .home::before{left:max(30px,calc(50% - 520px))}
+  .hcol{width:min(1040px,100%);min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,400px);grid-template-rows:auto auto auto auto 1fr;column-gap:72px;align-items:center;padding:40px 40px 40px 80px}
+  .htitle{grid-column:1;grid-row:1;font-size:clamp(84px,9vw,120px);margin-top:0}
+  .hsub{grid-column:1;grid-row:2;font-size:26px}
+  #hboard{grid-column:1;grid-row:3/6;align-self:start}
+  .hboard{width:min(420px,100%)}
+  .hsp{display:none}
+  .hch{grid-column:2;grid-row:1/3;align-self:end}
+  .hcode{grid-column:2;grid-row:3}
+  .hmsg{grid-column:2;grid-row:4}
+  .hfoot{grid-column:2;grid-row:5;align-self:start;flex-wrap:wrap}
+}
+/* tablet landscape and small laptops: narrower side columns so the board gets the room */
+@media (min-width:960px) and (max-width:1299px) and (min-aspect-ratio:5/4){
+  .wrap{grid-template-columns:minmax(170px,210px) minmax(0,1fr) minmax(190px,230px);column-gap:16px;padding:12px 16px 14px}
+  .rollbtn{width:120px;height:120px}
+  .rollbtn .cube{transform:scale(1.6)}
+  .dsum{font-size:64px}
+  .scores .pl .sc{font-size:38px}
+}
+/* big TVs and monitors: a bit more of everything */
+@media (min-width:1700px) and (min-aspect-ratio:5/4){
+  .wrap{grid-template-columns:minmax(260px,340px) minmax(0,1fr) minmax(300px,380px);column-gap:36px}
+  .top h1{font-size:52px}
+  #home-btn,.top #opts,.top #undo,.top #new,.top #cardsbtn{width:56px;height:56px}
+  .rollbtn{width:180px;height:180px}
+  .rollbtn .cube{transform:scale(2.4)}
+  .dsum{font-size:100px}
+}
 </style>
 </head>
 <body data-skin="caderno">
@@ -977,7 +1046,7 @@ function buildMenuNames(){const np=+$("np").value,box=$("mnames");if(!box)return
 let zoomPx=0;
 function layoutBoard(W){const wrap=$("bwrap"),avail=wrap.clientWidth||320,minCell=zoomPx||Math.max(30,Math.min(44,avail/9));
   const need=st.n*minCell+minCell,big=need>avail+2;svg.style.width=big?need+"px":"100%";svg.style.maxWidth=big?"none":"";
-  svg.style.maxHeight=big?"none":"min(70svh,640px)";wrap.classList.toggle("big",big);$("zoom").hidden=!(st.n>8)}
+  svg.style.maxHeight=big?"none":"";wrap.classList.toggle("big",big);$("zoom").hidden=!(st.n>8)}
 $("zin").onclick=()=>{const avail=$("bwrap").clientWidth;zoomPx=Math.min(64,(zoomPx||Math.max(30,avail/9))*1.25);render()};
 $("zout").onclick=()=>{const avail=$("bwrap").clientWidth;zoomPx=Math.max(Math.min(30,avail/(st.n+1)),(zoomPx||Math.max(30,avail/9))/1.25);render()};
 
