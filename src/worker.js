@@ -74,6 +74,7 @@ export class Room extends DurableObject {
     if ((msg.t === "me" || msg.t === "hello") && msg.p && typeof msg.p.id === "string") {
       ws.serializeAttachment({ id: msg.p.id.slice(0, 40) });
       if (msg.t === "me") {
+        this.broadcastPeers(null); // now everyone knows which player this socket is
         const saved = await this.ctx.storage.get("state");
         if (saved) try { ws.send(JSON.stringify({ t: "state", p: redact(saved, seatOf(ws, saved.st)) })); } catch {}
         return;
@@ -105,9 +106,12 @@ export class Room extends DurableObject {
     if (this.ctx.getWebSockets().length === 0) await this.ctx.storage.deleteAll();
   }
 
+  // n: open sockets; ids: client ids connected now (lets the game show which player is offline)
   broadcastPeers(joined) {
     const all = this.ctx.getWebSockets().filter(s => s.readyState === 1 || s === joined);
     const n = all.length;
-    for (const s of all) { try { s.send(JSON.stringify({ t: "peers", n, joined: !!joined && s !== joined })); } catch {} }
+    const ids = [];
+    for (const s of all) { try { const a = s.deserializeAttachment(); if (a && a.id) ids.push(a.id); } catch {} }
+    for (const s of all) { try { s.send(JSON.stringify({ t: "peers", n, ids, joined: !!joined && s !== joined })); } catch {} }
   }
 }

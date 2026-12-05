@@ -77,7 +77,9 @@ body[data-skin=caderno] #board{overflow:visible}
 .rule{stroke:#a9c8e4;stroke-width:1.6}
 body[data-skin=caderno] .sheet::after{content:"";position:absolute;top:10px;bottom:10px;left:8px;width:16px;background:radial-gradient(circle at 8px 8px,var(--bg) 4.5px,light-dark(#b9b2a3,#555c69) 5.5px,transparent 6.5px) 0 0/16px 26px repeat-y}
 body[data-skin=caderno] .sheet::before{left:34px}
-body[data-skin=caderno] .e,body[data-skin=lousa] .e{filter:url(#rough)}
+/* one filter for all drawn lines: a filter per line made Safari on iPhone run out of memory */
+body[data-skin=caderno] .ink,body[data-skin=lousa] .ink{filter:url(#roughb)}
+.pl.off>*{opacity:.5}.pl.off::after{content:"offline";position:absolute;top:-10px;left:10px;font:700 12px/1 Nunito,sans-serif;color:#1f2a44;background:#ffd6e4;border:1.5px solid #1f2a44;border-radius:8px;padding:3px 7px;z-index:1}
 body[data-skin=neon]{--p0:#21f3e3;--p1:#ff4fd8}
 body[data-skin=neon] .sheet{--paper:#0a0b1e;--ink:#eef0ff;--dot:#c9ccff;background-color:#0a0b1e;background-image:radial-gradient(circle at 50% 0,#1c1f4a,transparent 70%);box-shadow:0 0 0 2px #23265a,0 10px 40px -10px #000;color:#eef0ff}
 body[data-skin=neon] .sheet::before{display:none}
@@ -836,7 +838,7 @@ html.sala .home{display:none}
   </div>
   <div class="sheet">
     <p class="status" id="status"></p>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" filterUnits="userSpaceOnUse" x="-50" y="-50" width="2000" height="2000"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter></svg>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" filterUnits="userSpaceOnUse" x="-50" y="-50" width="2000" height="2000"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter><filter id="roughb" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter></svg>
     <div class="bwrap" id="bwrap"><svg id="board" role="img" aria-label="Tabuleiro"></svg></div>
     <div class="zoom" id="zoom" hidden><button id="zout" aria-label="Diminuir zoom">−</button><button id="zin" aria-label="Aumentar zoom">+</button></div>
     <div class="over" id="over"><div class="card"><p id="win"></p><small id="winsub"></small><button class="main ibtn" id="again" aria-label="Jogar de novo" title="Jogar de novo"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button></div></div>
@@ -1321,7 +1323,8 @@ function render(){
   const n=st.n,W=PAD*2+n*GAP;
   svg.setAttribute("viewBox",`0 0 ${W} ${W}`);
   layoutBoard(W);
-  let h="";
+  let h="",ink="";
+  const rb=$("roughb");if(rb){rb.setAttribute("x",-20);rb.setAttribute("y",-20);rb.setAttribute("width",W+40);rb.setAttribute("height",W+40)}
   document.body.dataset.skin=st.skin||"caderno";document.body.classList.toggle("dicemode",!!st.dice);if(st.dice)ensureCards(st);setScene();$("skin").value=st.skin||"caderno";
   if((st.skin||"caderno")==="caderno")for(let r=0;r<=n;r++){const y=PAD+r*GAP;h+=`<line class="rule" x1="-600" y1="${y}" x2="${W+600}" y2="${y}"/>`}
   const newBoxes=new Set(st.last?boxesOf(st.last,n).map(([r,c])=>r+","+c):[]);
@@ -1332,16 +1335,17 @@ function render(){
     if(own===undefined){
       const hz=y1===y2,a=hz?[x1+8,y1,x2-8,y2]:[x1,y1+8,x2,y2-8];
       h+=`<g style="--c:${col(st.turn)}">${myTurnHuman?`<line class="hit" data-e="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`:""}<line class="e free" x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}"/></g>`;
-    }else h+=`<line class="e${e===st.last?" last":""}" style="stroke:${col(own)};color:${col(own)}${SK().dash?";stroke-dasharray:"+SK().dash:""}${SK().sw?";stroke-width:"+SK().sw:""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}
+    }else ink+=`<line class="e${e===st.last?" last":""}" style="stroke:${col(own)};color:${col(own)}${SK().dash?";stroke-dasharray:"+SK().dash:""}${SK().sw?";stroke-width:"+SK().sw:""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}
+  h+=`<g class="ink">${ink}</g>`;
   for(let r=0;r<=n;r++)for(let c=0;c<=n;c++)h+=SK().dot?SK().dot(PAD+c*GAP,PAD+r*GAP):`<circle cx="${PAD+c*GAP}" cy="${PAD+r*GAP}" r="6" fill="var(--dot)"/>`;
   const bk=st.burst&&st.burst.e===st.last?st.burst.id+":"+st.last:"";let booms=[];if(bk&&bk!==shownBurst){shownBurst=bk;booms=st.burst.keys;playBoom()}
   svg.innerHTML=h;
   for(const k of booms){const [r,c]=k.split(",").map(Number);boom(PAD+c*GAP+GAP/2,PAD+r*GAP+GAP/2,getComputedStyle(svg).getPropertyValue("--p"+st.boxes[k]).trim()||"#ffd23f")}
-  ensureScores();for(let p=0;p<st.np;p++){$("s"+p).textContent=st.score[p];$("pl"+p).classList.toggle("on",!st.done&&st.turn===p);$("t"+p).textContent=net.on?(net.seats&&p===net.seat?"você":"online"):(st.kinds[p]?"computador":"jogador "+(p+1))}
+  ensureScores();for(let p=0;p<st.np;p++){$("s"+p).textContent=st.score[p];$("pl"+p).classList.toggle("on",!st.done&&st.turn===p);const off=net.on&&!seatOnline(p);$("pl"+p).classList.toggle("off",off);$("t"+p).textContent=net.on?(off?"offline":"online")+(p<2?" · caneta "+(p?"roxa":"verde-água"):""):(st.kinds[p]?"computador":"jogador "+(p+1))}
   const s=$("status");s.style.setProperty("--c",col(st.turn));
   if(st.done){s.textContent="Fim de jogo"}else if(net.on&&!net.ready){s.textContent=`Esperando jogadores (${Object.keys(st.seats||{}).length} de ${st.np})…`}else{s.innerHTML=net.on&&net.seat===st.turn?`Sua vez, <b>${esc(st.names[st.turn])}</b>`:`Vez de <b>${esc(st.names[st.turn])}</b>${cpuTurn()?" pensando…":""}`}
   $("undo").disabled=!canUndo()||net.on;
-  $("t1").textContent=net.on?"online · caneta roxa":$("t1").textContent;$("t0").textContent=net.on?"online · caneta verde-água":"caneta verde-água";
+  if(!net.on)$("t0").textContent="caneta verde-água";
   renderDock();
   summary();fitSoon();
   const ov=$("over");ov.classList.toggle("show",st.done);
@@ -1431,7 +1435,7 @@ function wsChannel(code){const h={};let ws,closed=false;const q=[];
   const open=()=>{ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws/"+encodeURIComponent(code));
     ws.onopen=()=>{ws.send(JSON.stringify({t:"me",p:{id:net.me}}));q.splice(0).forEach(m=>ws.send(m));h.subscribed&&h.subscribed()};
     ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(err){return}
-      if(m.t==="peers"){h.sync&&h.sync(+m.n||0);if(m.joined&&h.join)h.join({key:"peer"})}else if(h[m.t])h[m.t]({payload:m.p})};
+      if(m.t==="peers"){h.sync&&h.sync(+m.n||0,Array.isArray(m.ids)?m.ids:null);if(m.joined&&h.join)h.join({key:"peer"})}else if(h[m.t])h[m.t]({payload:m.p})};
     ws.onclose=()=>{if(!closed)setTimeout(open,1500)}};
   open();
   return {on(kind,f,fn){if(kind==="broadcast")h[f.event]=fn;else if(f.event==="sync")h.sync=fn;else h.join=fn;return this},
@@ -1469,7 +1473,7 @@ async function connect(code,seat){
 }
 function connectNow(code,seat){
   clearTimeout(cpuTimer);history=[];
-  Object.assign(net,{on:true,seat,code,ready:false,got:0});
+  Object.assign(net,{on:true,seat,code,ready:false,got:0,ids:null});
   const myName=savedName()||"Jogador",np=+$("np").value;
   if(seat===0){st=fresh(+$("size").value,"net",Array.from({length:np},(_,p)=>p?"Jogador "+(p+1):myName));st.seq=1;st.seats={[net.me]:0}}
   else{st=fresh(+$("size").value,"net",["Anfitrião",myName]);st.seq=0;st.seats={}}
@@ -1484,16 +1488,21 @@ function connectNow(code,seat){
     let seat=st.seats[payload.id];if(typeof seat!=="number"){const used=new Set(Object.values(st.seats));for(let i=1;i<st.np;i++)if(!used.has(i)){seat=i;break}}
     if(typeof seat==="number"){st.seats[payload.id]=seat;if(payload.name)st.names[seat]=String(payload.name).slice(0,14)}
     net.ready=Object.keys(st.seats).length>=st.np;st.seq=(st.seq||0)+1;netUi();builtNp=0;render();net.push()});
-  ch.on("presence",{event:"sync"},n=>{if(n<st.np&&net.ready){netEl.msg.textContent="Alguém saiu da sala. Esperando voltar…"}else netUi()});
+  ch.on("presence",{event:"sync"},(n,ids)=>{net.ids=ids?new Set(ids):null;const off=offlineSeats();
+    if(net.ready&&(ids?off.length:n<st.np)){const who=off.map(p=>st.names[p]);netEl.msg.textContent=who.length?who.join(" e ")+(who.length>1?" saíram":" saiu")+" da sala. Esperando voltar…":"Alguém saiu da sala. Esperando voltar…"}else netUi();
+    render()});
   ch.on("presence",{event:"join"},({key})=>{if(key===net.me)return;if(net.seat!==0)ch.send({type:"broadcast",event:"hello",payload:{id:net.me,name:myName}});else net.push()});
   ch.subscribe(async status=>{if(status!=="SUBSCRIBED")return;await ch.track({seat:net.seat});
     if(net.seat!==0)ch.send({type:"broadcast",event:"hello",payload:{id:net.me,name:myName}})});
   netUi();render();
 }
+/* a seat is offline when the player who sits there has no open connection to the room */
+function seatOnline(p){if(!net.on||!net.ids||p===net.seat)return true;const ids=Object.keys(st.seats||{}).filter(id=>st.seats[id]===p);return !ids.length||ids.some(id=>net.ids.has(id))}
+function offlineSeats(){const r=[];for(let p=0;p<st.np;p++)if(!seatOnline(p))r.push(p);return r}
 net.push=()=>net.ch&&net.ch.send({type:"broadcast",event:"state",payload:{st}});
 net.sendName=()=>net.ch&&net.ch.send({type:"broadcast",event:"name",payload:{seat:net.seat,name:st.names[net.seat]}});
 const roomHooks={leave:null}; // set by the friends/challenges code below
-function leaveRoom(){if(roomHooks.leave)roomHooks.leave();if(net.ch)net.ch.close();Object.assign(net,{on:false,ch:null,ready:false});
+function leaveRoom(){if(roomHooks.leave)roomHooks.leave();if(net.ch)net.ch.close();Object.assign(net,{on:false,ch:null,ready:false,ids:null});
   try{window.history.replaceState(null,"",location.pathname)}catch(e){}$("mode").value="local";builtNp=0;netUi();newGame()}
 const newCode=()=>Array.from({length:5},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join("");
 netEl.mk.onclick=()=>{$("mode").value="net";connect(newCode(),0)};
