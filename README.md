@@ -48,15 +48,21 @@ O PDF [docs/cartas-e-tabuleiros.pdf](docs/cartas-e-tabuleiros.pdf) mostra todos 
 ## Estrutura
 
 ```
-public/index.html   o jogo inteiro (HTML + CSS + JS, sem build; cartas e sons embutidos)
-src/worker.js       Cloudflare Worker + Durable Object "Room" (uma sala online por objeto, via WebSocket)
-wrangler.jsonc      configuração do Cloudflare
-assets/cartas/      arte das cartas por tema (webp 200x360)
-assets/sons/        sons de dado (MIT, veja NOTICE.md)
-docs/               PDF com cartas e tabuleiros, imagens e proposta da tela inicial
+public/index.html              landing page (rollanddraw.com.br/)
+public/jogar/index.html        o jogo inteiro (HTML + CSS + JS, sem build; cartas e sons embutidos)
+public/privacidade/            política de privacidade (exigida pelo Facebook)
+public/exclusao-de-dados/      como apagar a conta (exigida pelo Facebook)
+public/img/                    prints dos temas e cartas usados na landing page
+src/worker.js                  Cloudflare Worker + Durable Object "Room" (uma sala online por objeto, via WebSocket)
+src/auth.js                    login com Facebook, sessões e perfis (D1)
+migrations/                    esquema do banco D1 (o Worker também cria as tabelas sozinho)
+wrangler.jsonc                 configuração do Cloudflare
+assets/cartas/                 arte das cartas por tema (webp 200x360)
+assets/sons/                   sons de dado (MIT, veja NOTICE.md)
+docs/                          PDF com cartas e tabuleiros, imagens e proposta da tela inicial
 ```
 
-O jogo é um arquivo só. Abrindo `public/index.html` direto no navegador (`file://`), ele funciona no modo local. O modo online liga sozinho quando a página é servida por http(s), pelo Worker.
+O jogo é um arquivo só. Abrindo `public/jogar/index.html` direto no navegador (`file://`), ele funciona no modo local. O modo online e o login ligam sozinhos quando a página é servida por http(s), pelo Worker. Links antigos de sala (`/?sala=CODIGO`) são levados para `/jogar/?sala=CODIGO`.
 
 ## Rodar e publicar no Cloudflare (plano gratuito)
 
@@ -90,6 +96,40 @@ npm run deploy         # publica em https://roll-and-draw.<sua-conta>.workers.de
    Só faça isso depois que o domínio estiver ativo no Cloudflare. Antes disso, o deploy falha.
 
 O online funciona em qualquer um desses endereços, porque a página abre a sala no mesmo host (`wss://<host>/ws/<código>`).
+
+## Login com Facebook
+
+O login é opcional: o jogo funciona igual sem conta. Quem entra aparece com o nome e a foto do Facebook. O Worker guarda só o ID do app, o nome e a foto, no banco D1 `roll-and-draw`.
+
+Rotas do Worker:
+
+| Rota | O que faz |
+|---|---|
+| `GET /auth/facebook?volta=/jogar/` | manda para o Facebook |
+| `GET /auth/facebook/callback` | volta do Facebook, cria a sessão (cookie `rd_session`, 60 dias) |
+| `POST /auth/logout` | sai |
+| `GET /api/me` | `{ login, user }`, onde `login` diz se o Facebook está configurado |
+| `DELETE /api/me` | apaga a conta |
+| `GET /api/avatar/<id>` | foto do jogador |
+| `POST /auth/facebook/delete` | callback de exclusão de dados do Facebook (`signed_request`) |
+
+### Configurar o app no Facebook (uma vez)
+
+1. Em [developers.facebook.com](https://developers.facebook.com/apps), crie um app do tipo "Autenticar e solicitar dados de usuários com o Login do Facebook" (Consumer).
+2. Em Configurações do app, depois Básico: preencha a URL da política de privacidade `https://rollanddraw.com.br/privacidade/`, a URL de exclusão de dados `https://rollanddraw.com.br/auth/facebook/delete` (tipo "URL de retorno de chamada"), o ícone e a categoria Jogos. Em Domínios do app, coloque `rollanddraw.com.br`.
+3. Em Login do Facebook, depois Configurações, adicione as URIs de redirecionamento OAuth válidas:
+   `https://rollanddraw.com.br/auth/facebook/callback` e `https://roll-and-draw.<sua-conta>.workers.dev/auth/facebook/callback`.
+4. Copie o ID do app e a chave secreta e grave como segredos do Worker (nunca no repositório):
+
+   ```bash
+   npx wrangler secret put FB_APP_ID
+   npx wrangler secret put FB_APP_SECRET
+   ```
+
+   Ou pelo painel: Worker `roll-and-draw`, Settings, Variables and Secrets, tipo Secret.
+5. Publique o app (modo Ao vivo) para que outras pessoas consigam entrar. Enquanto estiver em desenvolvimento, só quem tem papel no app (administrador, testador) consegue logar.
+
+Para testar local, crie `.dev.vars` (já está no `.gitignore`) com `FB_APP_ID=...` e `FB_APP_SECRET=...` e adicione `http://localhost:8787/auth/facebook/callback` nas URIs de redirecionamento.
 
 ### Como funciona o online
 
