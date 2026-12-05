@@ -624,7 +624,7 @@ body[data-skin=pirata] .cardfx .big.tcard.timg{width:min(240px,62vw)}
 #board{max-height:min(70svh,640px)}
 @media (min-width:960px) and (min-aspect-ratio:5/4){
   .wrap{max-width:none;height:100svh;padding:12px 20px;display:grid;grid-template-columns:minmax(0,calc(100svh - 30px)) minmax(280px,340px);justify-content:center;grid-template-rows:auto auto auto auto auto 1fr;column-gap:20px;align-items:start;overflow:hidden}
-  .wrap>.top{grid-column:2;grid-row:1;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .wrap>.top{grid-column:2;grid-row:1;flex-wrap:wrap;gap:8px;margin-bottom:16px}
   .wrap>.top h1{flex:1 0 100%;margin:0;font-size:38px}
   .wrap>.scores{grid-column:2;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;margin:0 0 10px}
   .wrap>.dock,.wrap>.cardbar{grid-column:2;grid-row:3;margin:0}
@@ -699,6 +699,23 @@ body[data-skin=pirata] .cardfx .big.tcard.timg{width:min(240px,62vw)}
   .rollbtn .cube{transform:scale(2.4)}
   .dsum{font-size:100px}
 }
+/* online room panel: one compact row (room code + copy link + leave); buttons that do not apply stay hidden */
+.net [hidden]{display:none!important}
+.net:has(#leave:not([hidden])){flex-wrap:nowrap;gap:8px;padding:8px 10px}
+.net:has(#leave:not([hidden])) .msg{flex:1 1 auto;line-height:1.2}
+.net:has(#leave:not([hidden])) .code{font-size:26px;white-space:nowrap}
+.net:has(#leave:not([hidden])) button{flex:none;width:44px;padding:0}
+/* room between the top buttons and the coin badges on the score cards */
+.wrap>.top{margin-bottom:14px}
+.pl .tag{white-space:normal;line-height:1.25}
+/* options box: rounded on all four corners; only the body scrolls, with a thin scrollbar kept inside the curve */
+.mbox{display:flex;flex-direction:column;overflow:hidden}
+.mhead{position:static;flex:none}
+.mbody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0 8px calc(var(--mrad)*.6) 0;padding-bottom:12px;scrollbar-width:thin;scrollbar-color:var(--mline) transparent}
+.mbody::-webkit-scrollbar{width:8px}
+.mbody::-webkit-scrollbar-track{background:transparent}
+.mbody::-webkit-scrollbar-thumb{background:var(--mline);border-radius:8px}
+body[data-skin=caderno] .mbody{background-image:linear-gradient(transparent 31px,#cfe0f0 32px);background-size:100% 32px;background-attachment:local}
 html.sala .home{display:none}
 </style>
 </head>
