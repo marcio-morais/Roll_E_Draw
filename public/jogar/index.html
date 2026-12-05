@@ -130,7 +130,7 @@ body[data-themed] .wrap h1,body[data-themed] .rules{color:var(--hink)}
 body[data-themed] .rules{background:var(--cardbg);color:var(--cardink);padding:10px 14px;border-radius:12px;border:2px solid var(--cardline)}
 body[data-themed] .sheet::before,body[data-themed] .sheet::after{display:none}
 body[data-themed] .sheet{background-image:none;padding:14px}
-body[data-themed] .ctrl button,#home-btn,.top #opts,.top #undo,.top #new,body[data-themed] .net button,body[data-themed] .net{background:var(--cardbg);color:var(--cardink);border-color:var(--cardline)}
+body[data-themed] .ctrl button,#home-btn,.top #opts,.top #helpbtn,.top #undo,.top #new,body[data-themed] .net button,body[data-themed] .net{background:var(--cardbg);color:var(--cardink);border-color:var(--cardline)}
 body[data-themed] .sum,body[data-themed] .net .msg{color:var(--cardink)}
 body[data-themed] .ctrl button.main{background:var(--gobg);color:var(--goink);border-color:transparent}
 body[data-themed] .pl{background:var(--cardbg);border-color:var(--cardline)}
@@ -330,11 +330,11 @@ body[data-skin=fliperama]{--p2:#ffd23f;--p3:#7cff4f;--p4:#ff8a3d;--p5:#8f7bff}
 .hfoot button{font:23px "Patrick Hand",cursive;background:none;border:0;color:#1f2a44;text-decoration:underline wavy #e0457b;text-underline-offset:6px;min-height:46px;cursor:pointer;white-space:nowrap}
 .home button:focus-visible,.home input:focus-visible{outline:3px solid #2f6fd6;outline-offset:3px}
 .net[hidden]{display:none}
-.top{display:flex;align-items:center;gap:10px}.top h1{flex:1}#home-btn,.top #opts,.top #undo,.top #new{flex:none;width:46px;padding:0}
+.top{display:flex;align-items:center;gap:10px}.top h1{flex:1}#home-btn,.top #opts,.top #helpbtn,.top #undo,.top #new{flex:none;width:46px;padding:0}
 .ibtn{min-width:46px;padding:0 10px;display:inline-grid;place-items:center}#again.ibtn{min-width:64px;min-height:56px;border-radius:16px}.hfoot #hopts{text-decoration:none}.hfoot #hacct,.hfoot #hout{text-decoration:none;padding:0}.hfoot [hidden]{display:none!important}
 #hacct .av{width:38px;height:38px;border-radius:50%;border:2.5px solid #1f2a44;object-fit:cover;display:block;box-shadow:2px 2px 0 #1f2a44}
 #hacct .fb{width:38px;height:38px;border-radius:50%;background:#1877f2;display:grid;place-items:center;border:2.5px solid #1f2a44;box-shadow:2px 2px 0 #1f2a44;box-sizing:border-box}
-@media(max-width:480px){.top h1{font-size:24px!important;line-height:1.1!important}body[data-skin=fliperama] .top h1{font-size:14px!important;line-height:1.5!important}body[data-skin=magico] .top h1{font-size:19px!important}.top{gap:6px}#home-btn,.top #opts,.top #undo,.top #new{width:40px;height:40px;min-height:40px}}.top #undo:disabled{opacity:.35;cursor:default;transform:none}
+@media(max-width:480px){.top h1{font-size:24px!important;line-height:1.1!important}body[data-skin=fliperama] .top h1{font-size:14px!important;line-height:1.5!important}body[data-skin=magico] .top h1{font-size:19px!important}.top{gap:6px}#home-btn,.top #opts,.top #helpbtn,.top #undo,.top #new{width:40px;height:40px;min-height:40px}}.top #undo:disabled{opacity:.35;cursor:default;transform:none}
 
 /* dice dock: results on the left, tap the 3D die on the right */
 .dock{flex-wrap:nowrap;justify-content:space-between}
@@ -693,7 +693,7 @@ body[data-skin=pirata] .cardfx .big.tcard.timg{width:min(240px,62vw)}
 @media (min-width:1700px) and (min-aspect-ratio:5/4) and (min-height:900px){
   .wrap{grid-template-columns:minmax(0,1fr) minmax(340px,420px);column-gap:32px}
   .wrap>.top h1{font-size:52px}
-  #home-btn,.top #opts,.top #undo,.top #new,.top #cardsbtn{width:56px;height:56px}
+  #home-btn,.top #opts,.top #helpbtn,.top #undo,.top #new,.top #cardsbtn{width:56px;height:56px}
   .scores .pl .sc{font-size:44px}
   .rollbtn{width:180px;height:180px}
   .rollbtn .cube{transform:scale(2.4)}
@@ -716,6 +716,64 @@ body[data-skin=pirata] .cardfx .big.tcard.timg{width:min(240px,62vw)}
 .mbody::-webkit-scrollbar-track{background:transparent}
 .mbody::-webkit-scrollbar-thumb{background:var(--mline);border-radius:8px}
 body[data-skin=caderno] .mbody{background-image:linear-gradient(transparent 31px,#cfe0f0 32px);background-size:100% 32px;background-attachment:local}
+/* ===== how to play: its own illustrated modal, pages you can swipe ===== */
+.hbox{width:min(760px,100%)}
+.hpages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+.hpages::-webkit-scrollbar{display:none}
+.hpg{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;gap:10px;padding:4px 24px 8px;overflow-y:auto;text-align:center}
+.hart{width:min(300px,100%);height:auto;display:block;overflow:visible}
+.hpg h3{font:400 28px/1.1 var(--mfont);margin:4px 0 0;color:var(--mink)}
+.hpg p{margin:0;max-width:46ch;color:var(--msoft);font-size:16px;line-height:1.45}
+.hpg p b{color:var(--mink)}
+.hstep{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--macc);color:var(--mon);font:900 15px Nunito,sans-serif;margin-right:8px;vertical-align:3px}
+.hnav{display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 20px 4px;flex:none}
+.hnb{width:48px;height:48px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--mline);background:transparent;color:var(--mink);display:grid;place-items:center}
+.hnb:disabled{opacity:.3;cursor:default}
+.hnb.fin{background:var(--macc);border-color:var(--macc);color:var(--mon)}
+.hdots{display:flex;gap:8px}
+.hdots button{width:10px;height:10px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--mline)}
+.hdots button[aria-current=true]{background:var(--macc);width:26px;border-radius:6px}
+.hcred{margin:0;padding:2px 20px 14px;text-align:center;font-size:12px;color:var(--msoft);opacity:.8;flex:none}
+body[data-skin=caderno] .hpg{padding-left:62px}
+body[data-skin=caderno] .hnav,body[data-skin=caderno] .hcred{padding-left:52px;background:#fff}
+body[data-skin=espaco] .hpg h3{font-weight:800;font-size:20px;letter-spacing:.04em}
+body[data-skin=fliperama] .hpg h3{font-size:14px;line-height:1.6}
+body[data-skin=pirata] .hpg h3{font-size:32px}
+.hcards{display:flex;justify-content:center;align-items:flex-end;height:180px;margin-top:6px}
+.hcards img{width:92px;border-radius:8px;box-shadow:0 0 0 2px #1d140a,0 0 0 4px #fff7e0,0 8px 16px #0006;margin:0 -10px;transform-origin:50% 100%}
+.hcards img:nth-child(1){transform:rotate(-14deg) translateY(10px)}
+.hcards img:nth-child(3){transform:rotate(14deg) translateY(10px)}
+.hcards img:nth-child(2){position:relative;z-index:1}
+.hpg.on .hcards img:nth-child(2){animation:hfloat 2.6s ease-in-out infinite}
+@keyframes hfloat{50%{transform:translateY(-10px)}}
+.hlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;margin:2px 0 0;padding:0;list-style:none;font-size:14px;color:var(--msoft);text-align:left;max-width:520px}
+.hlist b{color:var(--mink);display:block;font-size:14px}
+/* little animations, replayed each time a page shows up */
+.hpg.on .hdie{animation:hroll 2.4s cubic-bezier(.3,1.4,.5,1) infinite;transform-box:fill-box;transform-origin:center}
+@keyframes hroll{0%{transform:translateY(-30px) rotate(-200deg);opacity:0}25%{transform:none;opacity:1}85%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+.hpg .hmini{opacity:0}
+.hpg.on .hmini{animation:hpop 4.8s ease-out infinite;animation-delay:calc(var(--i)*.35s)}
+@keyframes hpop{0%,8%{opacity:0;transform:scale(.4)}14%,92%{opacity:1;transform:none}100%{opacity:0}}
+.hmini{transform-box:fill-box;transform-origin:center}
+.hpg.on .hsum{animation:hpop 4.8s ease-out infinite;animation-delay:1.5s}
+.hpg .hsum{opacity:0;transform-box:fill-box;transform-origin:center}
+.hpg .hln{stroke-dasharray:var(--l);stroke-dashoffset:var(--l)}
+.hpg.on .hln{animation:hdraw 4s ease-out infinite;animation-delay:calc(var(--i)*.5s)}
+@keyframes hdraw{0%,5%{stroke-dashoffset:var(--l)}15%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.hpg .hfill{opacity:0;transform-box:fill-box;transform-origin:center}
+.hpg.on .hfill{animation:hfill 4s ease-out infinite;animation-delay:var(--d,1.4s)}
+@keyframes hfill{0%{opacity:0;transform:scale(.3)}12%,90%{opacity:1;transform:none}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.hpg *{animation:none!important}.hpg .hmini,.hpg .hsum,.hpg .hfill{opacity:1}.hpg .hln{stroke-dashoffset:0}}
+@media (min-width:760px) and (min-height:560px){
+  .hpg{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;align-content:center;text-align:left;justify-items:start;column-gap:28px;padding:10px 36px 10px}
+  .hpg>.hart,.hpg>.hcards{grid-row:1/span 3;justify-self:center}
+  .hpg h3{font-size:32px}
+  .hpg.wide{grid-template-columns:minmax(0,1fr)}
+  .hpg.wide{text-align:center;justify-items:center}
+  body[data-skin=caderno] .hpg{padding-left:70px}
+}
+/* phones: six icon buttons on the top bar, keep the title on one line */
+@media(max-width:420px){.top{gap:5px}.top h1{white-space:nowrap;font-size:22px!important}#home-btn,.top #opts,.top #helpbtn,.top #undo,.top #new,.top #cardsbtn{width:36px;height:36px;min-height:36px}}
 html.sala .home{display:none}
 </style>
 </head>
@@ -732,10 +790,10 @@ html.sala .home{display:none}
   </div>
   <div class="hcode" id="hcode" hidden><input id="hin" maxlength="6" placeholder="CÓDIGO" aria-label="Código da sala" autocomplete="off"><button id="hjoin" class="ibtn" aria-label="Entrar na sala" title="Entrar na sala"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg></button></div>
   <p class="hmsg" id="hmsg" role="status"></p>
-  <div class="hfoot"><button id="hhave">Tenho um código</button><button id="hacct" class="ibtn" hidden aria-label="Entrar com Facebook" title="Entrar com Facebook"></button><button id="hout" class="ibtn" hidden aria-label="Sair da conta" title="Sair da conta"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button><button id="hopts" class="ibtn" aria-label="Opções" title="Opções"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
+  <div class="hfoot"><button id="hhave">Tenho um código</button><button id="hacct" class="ibtn" hidden aria-label="Entrar com Facebook" title="Entrar com Facebook"></button><button id="hout" class="ibtn" hidden aria-label="Sair da conta" title="Sair da conta"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button><button id="hhelp" class="ibtn" aria-label="Como jogar" title="Como jogar"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button><button id="hopts" class="ibtn" aria-label="Opções" title="Opções"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
 </div></div>
 <div class="wrap">
-  <div class="top"><h1>Roll &amp; Draw</h1><button id="home-btn" aria-label="Início" title="Início"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button id="new" aria-label="Novo jogo" title="Novo jogo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button><button id="undo" aria-label="Desfazer" title="Desfazer"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px"><path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="cardsbtn" aria-haspopup="dialog" aria-label="Minhas cartas" title="Minhas cartas" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="11" height="16" rx="2" transform="rotate(-10 8.5 13)"/><rect x="9" y="3" width="11" height="16" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M14.5 7.5l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="currentColor" stroke="none"/></svg><span class="cbadge" id="cbadge"></span></button><button id="opts" aria-haspopup="dialog" aria-label="Opções" title="Opções"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
+  <div class="top"><h1>Roll &amp; Draw</h1><button id="home-btn" aria-label="Início" title="Início"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button id="new" aria-label="Novo jogo" title="Novo jogo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button><button id="undo" aria-label="Desfazer" title="Desfazer"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px"><path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="cardsbtn" aria-haspopup="dialog" aria-label="Minhas cartas" title="Minhas cartas" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="11" height="16" rx="2" transform="rotate(-10 8.5 13)"/><rect x="9" y="3" width="11" height="16" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M14.5 7.5l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="currentColor" stroke="none"/></svg><span class="cbadge" id="cbadge"></span></button><button id="helpbtn" aria-haspopup="dialog" aria-label="Como jogar" title="Como jogar"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button><button id="opts" aria-haspopup="dialog" aria-label="Opções" title="Opções"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
   <div class="scores" id="scores"></div>
   <div class="net" id="net">
     <span class="msg" id="netmsg">Jogue online: crie uma sala e mande o link para um amigo.</span>
@@ -780,11 +838,17 @@ html.sala .home{display:none}
     <div class="grp"><h3>Som do dado</h3><div class="chips" id="g-dsnd"></div></div>
     <div class="grp"><h3>Música</h3><div class="chips" id="g-music"></div></div>
     <div class="grp" id="g-dicen-wrap"><h3>Rolagens do dado</h3><div class="chips" id="g-dicen"></div></div>
-    <details class="how"><summary>Como jogar</summary><p>Com dado: no começo da vez a pessoa rola o dado o número de vezes combinado (4 por padrão) e soma; esse total é quantos traços ela faz. Na vez, ligue dois pontinhos vizinhos. Quem fecha o quarto lado de um quadradinho marca a inicial nele e joga de novo. No fim, ganha quem fechou mais quadradinhos.</p><p><b>Moedas e cartas</b> (regra Com dado): cada um começa com 3 moedas e ganha 1 por quadrado fechado. Na sua vez, 3 moedas sorteiam uma carta, no máximo 3 cartas por partida. Sorte: o próximo dado sai 5 ou 6. Dado extra: mais um dado nesta vez. Segunda chance: gire os dados de novo (antes de fazer traços). Mais um, Mais dois, Mais três: traços a mais nesta vez.</p><p style="font-size:13px;opacity:.75">Sons do dado: gravações do projeto 3D Dice (dice-box-threejs), licença MIT.</p></details>
+    
     </div>
     
   </div></div>
 </div>
+<div class="menu" id="howto" role="dialog" aria-modal="true" aria-labelledby="htt" hidden><div class="mbox hbox" tabindex="-1">
+    <div class="mhead"><h2 id="htt">Como jogar</h2><button class="mx" id="hx" aria-label="Fechar">×</button></div>
+    <div class="hpages" id="hpages"></div>
+    <div class="hnav"><button class="hnb" id="hprev" aria-label="Anterior"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="hdots" id="hdots"></div><button class="hnb" id="hnext" aria-label="Próximo"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <p class="hcred">Sons do dado: gravações do projeto 3D Dice (dice-box-threejs), licença MIT.</p>
+  </div></div>
 <script>
 // Online rooms run on the Cloudflare Worker that serves this page (WebSocket at /ws/<room>)
 window.DOTS_ONLINE=/^https?:$/.test(location.protocol);
@@ -1430,6 +1494,58 @@ $("opts").onclick=openMenu;$("mx").onclick=closeMenu;document.addEventListener("
 
 menu.addEventListener("click",e=>{if(e.target===menu)closeMenu()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!menu.hidden)closeMenu()});
+
+// --- how to play: illustrated pages ---
+const howto=$("howto");let howBack=null,howPage=0;
+function pipsSvg(cx,cy,sz,n,fill){const o=sz*.27,P={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]}[n];
+  return P.map(([x,y])=>`<circle cx="${cx+x*o}" cy="${cy+y*o}" r="${sz*.09}" fill="${fill}"/>`).join("")}
+function dieSvg(cx,cy,sz,n,cls,style){return `<g class="${cls}" style="${style||""}"><rect x="${cx-sz/2}" y="${cy-sz/2}" width="${sz}" height="${sz}" rx="${sz*.22}" fill="#fff" stroke="var(--mink)" stroke-width="${sz*.06}"/>${pipsSvg(cx,cy,sz,n,"#1d2230")}</g>`}
+function howPages(){
+  const ink="var(--mink)",c0="var(--p0,#0f9e95)",c1="var(--p1,#7a3cc8)",dice=$("rule").value==="dice",N=+$("dicen").value||4;
+  const me=String((st&&st.names&&st.names[0])||store.get("dots.n0","")||"Você").trim(),ini=(me[0]||"V").toUpperCase();
+  const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="${ink}"/>`;
+  const ln=(x1,y1,x2,y2,c,i,w)=>`<line class="${i==null?"":"hln"}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w||9}" stroke-linecap="round" style="--l:${Math.hypot(x2-x1,y2-y1)+1};--i:${i||0}"/>`;
+  const rolls=[3,6,2,5,4,1].slice(0,Math.min(N,6)),sum=rolls.reduce((a,b)=>a+b,0);
+  const p1=`<svg class="hart" viewBox="0 0 300 200" aria-hidden="true">${dieSvg(110,100,96,5,"hdie")}<text class="hsum" x="215" y="122" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="64" fill="${ink}">${sum}</text>
+    ${rolls.map((n,i)=>dieSvg(60+i*(180/Math.max(rolls.length-1,1)),180,30,n,"hmini",`--i:${i}`)).join("")}</svg>`;
+  const G=70,X=45,Y=40;
+  const grid=(f)=>{let h="";for(let r=0;r<3;r++)for(let c=0;c<4;c++)h+=f(X+c*G,Y+r*G);return h};
+  const p2=`<svg class="hart" viewBox="0 0 300 200" aria-hidden="true">${ln(X,Y,X+G,Y,c0,0)}${ln(X+G,Y,X+G,Y+G,c0,1)}${ln(X+G,Y+G,X+2*G,Y+G,c0,2)}${ln(X+2*G,Y+G,X+2*G,Y+2*G,c0,3)}${ln(X+3*G,Y,X+3*G,Y+G,c1,null)}${ln(X,Y+2*G,X+G,Y+2*G,c1,null)}${grid(dot)}</svg>`;
+  const p3=`<svg class="hart" viewBox="0 0 300 200" aria-hidden="true"><rect class="hfill" x="${X+G+6}" y="${Y+6}" width="${G-12}" height="${G-12}" rx="6" fill="color-mix(in srgb,${c0} 22%,transparent)" style="--d:1s"/>
+    ${ln(X+G,Y,X+2*G,Y,c1)}${ln(X+2*G,Y,X+2*G,Y+G,c0)}${ln(X+G,Y+G,X+2*G,Y+G,c1)}${ln(X+G,Y,X+G,Y+G,c0,0)}
+    <text class="hfill" x="${X+1.5*G}" y="${Y+G/2+2}" text-anchor="middle" dominant-baseline="central" font-family="Patrick Hand,cursive" font-size="44" fill="${c0}" style="--d:1.2s">${ini}</text>
+    <g class="hfill" style="--d:1.5s"><circle cx="${X+2*G+34}" cy="${Y+6}" r="15" fill="#f5b70a" stroke="#a8740a" stroke-width="3"/><text x="${X+2*G+34}" y="${Y+7}" text-anchor="middle" dominant-baseline="central" font-family="Nunito,sans-serif" font-weight="900" font-size="15" fill="#6b4300">+1</text></g>
+    ${grid(dot)}</svg>`;
+  const imgs=(CIMG[$("skin").value]||CIMG.caderno);
+  const p4=`<div class="hcards" aria-hidden="true"><img src="${imgs[CARD_IDX.sorte]}" alt=""><img src="${imgs[CARD_IDX.m3]}" alt=""><img src="${imgs[CARD_IDX.extra]}" alt=""></div>`;
+  const cells=[[0,0,c0,ini],[1,0,c1,"A"],[2,0,c0,ini],[0,1,c0,ini],[1,1,c1,"A"],[2,1,c1,"A"]];
+  const p5=`<svg class="hart" viewBox="0 0 300 200" aria-hidden="true">${cells.map(([c,r,col,t],i)=>`<g class="hfill" style="--d:${.2+i*.25}s"><rect x="${X+c*G+5}" y="${Y+r*G+5}" width="${G-10}" height="${G-10}" rx="6" fill="color-mix(in srgb,${col} 22%,transparent)"/><text x="${X+c*G+G/2}" y="${Y+r*G+G/2+2}" text-anchor="middle" dominant-baseline="central" font-family="Patrick Hand,cursive" font-size="38" fill="${col}">${t}</text></g>`).join("")}
+    ${[0,1,2].map(r=>[0,1,2].map(c=>ln(X+c*G,Y+r*G,X+(c+1)*G,Y+r*G,(r+c)%2?c1:c0)).join("")).join("")}${[0,1].map(r=>[0,1,2,3].map(c=>ln(X+c*G,Y+r*G,X+c*G,Y+(r+1)*G,(r+c)%2?c0:c1)).join("")).join("")}
+    ${grid(dot)}<g class="hfill" style="--d:1.9s"><path d="M${X+3*G+8} ${Y+G-26}l8 14 10-18 10 18 8-14-4 26h-28z" fill="#f5b70a" stroke="#a8740a" stroke-width="3" stroke-linejoin="round"/></g></svg>`;
+  const pg=(art,n,t,txt,cls)=>`<section class="hpg ${cls||""}" aria-roledescription="página">${art}<h3><span class="hstep">${n}</span>${t}</h3>${txt}</section>`;
+  const pages=[];let n=1;
+  if(dice)pages.push(pg(p1,n++,"Role o dado",`<p>No começo da sua vez, toque no dado <b>${N} ${N>1?"vezes":"vez"}</b>. A <b>soma</b> dos dados é quantos traços você faz nessa vez. O número grande vai descendo a cada traço.</p>`));
+  pages.push(pg(p2,n++,"Ligue os pontos",`<p>Cada traço liga <b>dois pontinhos vizinhos</b>, na horizontal ou na vertical. Toque entre eles ou <b>arraste o dedo</b> para ligar vários de uma vez.</p>`));
+  pages.push(pg(p3,n++,"Feche quadradinhos",`<p>Fechou o <b>quarto lado</b> de um quadradinho? Ele é seu e ganha a sua inicial${dice?", e você ganha <b>uma moeda</b>":""}. Quem fecha <b>joga de novo</b>.</p>`));
+  if(dice)pages.push(pg(p4,n++,"Cartas mágicas",`<p>Todo mundo começa com <b>3 moedas</b>. Na sua vez, troque 3 moedas por uma carta sorteada (até 3 por partida). No online, ninguém vê as suas cartas.</p><ul class="hlist"><li><b>Sorte</b>o próximo dado sai 5 ou 6</li><li><b>Dado extra</b>mais um dado nesta vez</li><li><b>Segunda chance</b>gire os dados de novo</li><li><b>Mais um</b>1 traço a mais</li><li><b>Mais dois</b>2 traços a mais</li><li><b>Mais três</b>3 traços a mais</li></ul>`));
+  pages.push(pg(p5,n++,"Quem ganha",`<p>Quando não sobra nenhum traço para fazer, a partida acaba. Ganha quem fechou <b>mais quadradinhos</b>.</p>`));
+  return pages}
+function howGo(i,smooth){const pg=$("hpages"),k=pg.children.length;howPage=Math.max(0,Math.min(k-1,i));pg.scrollTo({left:howPage*pg.clientWidth,behavior:smooth?"smooth":"auto"});howSync()}
+function howSync(){const pg=$("hpages"),k=pg.children.length;[...pg.children].forEach((c,j)=>c.classList.toggle("on",j===howPage));
+  [...$("hdots").children].forEach((d,j)=>d.setAttribute("aria-current",j===howPage?"true":"false"));
+  $("hprev").disabled=howPage===0;const last=howPage===k-1;$("hnext").classList.toggle("fin",last);$("hnext").setAttribute("aria-label",last?"Fechar e jogar":"Próximo")}
+function openHow(){howBack=document.activeElement;$("hpages").innerHTML=howPages().join("");
+  $("hdots").innerHTML=[...$("hpages").children].map((_,j)=>`<button aria-label="Página ${j+1}"></button>`).join("");
+  [...$("hdots").children].forEach((d,j)=>d.onclick=()=>howGo(j,true));
+  howto.hidden=false;howPage=0;requestAnimationFrame(()=>howGo(0,false));howto.querySelector(".mbox").focus()}
+function closeHow(){howto.hidden=true;howBack&&howBack.focus&&howBack.focus()}
+let howScrollT=0;$("hpages").addEventListener("scroll",()=>{clearTimeout(howScrollT);howScrollT=setTimeout(()=>{const pg=$("hpages"),i=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth));if(i!==howPage){howPage=i;howSync()}},90)});
+$("hprev").onclick=()=>howGo(howPage-1,true);
+$("hnext").onclick=()=>{if(howPage>=$("hpages").children.length-1)closeHow();else howGo(howPage+1,true)};
+$("hx").onclick=closeHow;$("helpbtn").onclick=openHow;$("hhelp").onclick=openHow;
+howto.addEventListener("click",e=>{if(e.target===howto)closeHow()});
+document.addEventListener("keydown",e=>{if(howto.hidden)return;if(e.key==="Escape")closeHow();else if(e.key==="ArrowRight")howGo(howPage+1,true);else if(e.key==="ArrowLeft")howGo(howPage-1,true)});
+addEventListener("resize",()=>{if(!howto.hidden)howGo(howPage,false)});
 
 
 // --- start screen ---
