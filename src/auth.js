@@ -1,6 +1,8 @@
 // Facebook Login (OAuth 2.0 code flow), cookie sessions and user profiles in D1.
 // Secrets (never in the repo): FB_APP_ID and FB_APP_SECRET, set with `npx wrangler secret put`.
 
+import { handleSocial } from "./social.js";
+
 const GRAPH = "https://graph.facebook.com/v26.0";
 const DIALOG = "https://www.facebook.com/v26.0/dialog/oauth";
 const SESSION_COOKIE = "rd_session";
@@ -28,10 +30,40 @@ const SCHEMA = [
     code TEXT PRIMARY KEY,
     created_at INTEGER NOT NULL
   )`,
+  // 0002: friends and challenges (same as migrations/0002_friends_challenges.sql)
+  `CREATE TABLE IF NOT EXISTS friendships (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    friend_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, friend_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS friendships_friend ON friendships(friend_id)`,
+  `CREATE TABLE IF NOT EXISTS friend_syncs (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    granted INTEGER NOT NULL,
+    synced_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS challenges (
+    id TEXT PRIMARY KEY,
+    from_user INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    to_user INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    room_code TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS challenges_to ON challenges(to_user, status)`,
+  `CREATE INDEX IF NOT EXISTS challenges_from ON challenges(from_user, status)`,
+  `CREATE TABLE IF NOT EXISTS rate_limits (
+    key TEXT NOT NULL,
+    window INTEGER NOT NULL,
+    count INTEGER NOT NULL,
+    PRIMARY KEY (key, window)
+  )`,
 ];
 
 let schemaReady = null;
-function ensureSchema(db) {
+export function ensureSchema(db) {
   if (!schemaReady) schemaReady = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaReady = null; throw e; });
   return schemaReady;
 }
@@ -40,7 +72,7 @@ const fbReady = env => !!(env.FB_APP_ID && env.FB_APP_SECRET && env.DB);
 
 // ---------- small helpers ----------
 
-function json(data, status = 200, headers = {}) {
+export function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
@@ -68,7 +100,7 @@ function cookie(name, value, maxAge, secure) {
 
 const isSecure = url => url.protocol === "https:";
 
-function randomToken(bytes = 32) {
+export function randomToken(bytes = 32) {
   const a = crypto.getRandomValues(new Uint8Array(bytes));
   return b64url(a);
 }
@@ -111,7 +143,7 @@ const firstName = name => String(name || "").trim().split(/\s+/)[0] || "Jogador"
 
 // ---------- sessions ----------
 
-async function currentUser(request, env) {
+export async function currentUser(request, env) {
   if (!env.DB) return null;
   const token = getCookie(request, SESSION_COOKIE);
   if (!token) return null;
@@ -124,7 +156,7 @@ async function currentUser(request, env) {
   return row || null;
 }
 
-function publicUser(u) {
+export function publicUser(u) {
   return {
     id: u.id,
     name: u.name,
@@ -154,15 +186,20 @@ async function login(request, env, url) {
   if (!fbReady(env)) return redirect("/?login=indisponivel");
   const state = randomToken(18);
   const back = safeReturn(url.searchParams.get("volta"));
-  const dialog = new URL(DIALOG);
-  dialog.search = new URLSearchParams({
+  // ?amigos=1: ask for user_friends only when the player wants to challenge friends (incremental permission).
+  // auth_type=rerequest shows the dialog again even if the permission was declined before.
+  const friends = url.searchParams.get("amigos") === "1";
+  const params = {
     client_id: env.FB_APP_ID,
     redirect_uri: callbackUrl(url),
     state,
-    scope: "public_profile",
+    scope: friends ? "public_profile,user_friends" : "public_profile",
     response_type: "code",
-  }).toString();
-  return redirect(dialog.toString(), [cookie(STATE_COOKIE, `${state}|${back}`, 600, isSecure(url))]);
+  };
+  if (friends) params.auth_type = "rerequest";
+  const dialog = new URL(DIALOG);
+  dialog.search = new URLSearchParams(params).toString();
+  return redirect(dialog.toString(), [cookie(STATE_COOKIE, `${state}|${friends ? "f" : ""}|${back}`, 600, isSecure(url))]);
 }
 
 async function fetchAvatar(fbId, accessToken) {
@@ -184,11 +221,17 @@ async function fetchAvatar(fbId, accessToken) {
 async function callback(request, env, url) {
   const clearState = cookie(STATE_COOKIE, "", 0, isSecure(url));
   const saved = getCookie(request, STATE_COOKIE) || "";
-  const [state, back] = [saved.slice(0, saved.indexOf("|")), safeReturn(saved.slice(saved.indexOf("|") + 1))];
+  const [state = "", flag = "", ...rest] = saved.split("|");
+  const back = safeReturn(rest.join("|"));
+  const wantsFriends = flag === "f";
   const fail = reason => redirect(`/?login=${reason}`, [clearState]);
 
   if (!fbReady(env)) return fail("indisponivel");
-  if (url.searchParams.get("error")) return fail("cancelado"); // user said no on Facebook
+  if (url.searchParams.get("error")) {
+    // said no on Facebook; when only the friends permission was asked, an existing session is kept
+    if (wantsFriends) return redirect(withParam(back, "amigos", "negado"), [clearState]);
+    return fail("cancelado");
+  }
   const code = url.searchParams.get("code");
   if (!code || !state || url.searchParams.get("state") !== state) return fail("erro");
 
@@ -217,8 +260,85 @@ async function callback(request, env, url) {
      RETURNING id`
   ).bind(me.id, name, avatar ? avatar.buf : null, avatar ? avatar.type : null, now, now).first();
 
+  let target = back;
+  if (wantsFriends) {
+    // true / false / null (Graph error): links are only removed when Facebook clearly says "not granted"
+    const granted = await hasPermission(tok.access_token, "user_friends");
+    let result = "erro";
+    if (granted === true) result = (await syncFriends(env, user.id, tok.access_token)) === null ? "erro" : "ok";
+    else if (granted === false) {
+      result = "negado";
+      await env.DB.batch([ // permission declined or removed: forget the old links too
+      env.DB.prepare("DELETE FROM friendships WHERE user_id = ? OR friend_id = ?").bind(user.id, user.id),
+      env.DB.prepare(
+        `INSERT INTO friend_syncs (user_id, granted, synced_at) VALUES (?, 0, ?)
+         ON CONFLICT(user_id) DO UPDATE SET granted = 0, synced_at = excluded.synced_at`
+        ).bind(user.id, Date.now()),
+      ]);
+    }
+    target = withParam(back, "amigos", result);
+  }
+  // the access token is not stored anywhere: it is dropped here
   const session = await startSession(env, user.id, url);
-  return redirect(back, [clearState, session]);
+  return redirect(target, [clearState, session]);
+}
+
+function withParam(path, key, value) {
+  const u = new URL(path, "https://x");
+  u.searchParams.set(key, value);
+  return u.pathname + u.search;
+}
+
+// true = granted, false = declined or missing, null = Graph error (unknown: change nothing)
+async function hasPermission(accessToken, name) {
+  const r = await graphJson(`${GRAPH}/me/permissions?access_token=${encodeURIComponent(accessToken)}`);
+  if (!r || !Array.isArray(r.data)) return null;
+  return r.data.some(p => p.permission === name && p.status === "granted");
+}
+
+// Graph GET that returns null on network errors, non-2xx answers or { error } bodies.
+async function graphJson(url) {
+  try {
+    const res = await fetch(url);
+    const body = await res.json();
+    return res.ok && body && !body.error ? body : null;
+  } catch {
+    return null;
+  }
+}
+
+// Reads /me/friends (only friends who also use this app and granted user_friends) and stores the
+// links both ways. Friendship is symmetric, so this user's old links are replaced in both directions.
+// All pages are read first: if any page fails, nothing is changed and null is returned.
+const MAX_FRIEND_PAGES = 50;
+async function syncFriends(env, userId, accessToken) {
+  const fbIds = [];
+  let next = `${GRAPH}/me/friends?fields=id&limit=100&access_token=${encodeURIComponent(accessToken)}`;
+  for (let page = 0; next && page < MAX_FRIEND_PAGES; page++) {
+    const r = await graphJson(next);
+    if (!r || !Array.isArray(r.data)) return null;
+    for (const f of r.data) if (f && typeof f.id === "string") fbIds.push(f.id);
+    next = typeof r.paging?.next === "string" && r.paging.next.startsWith("https://graph.facebook.com/") ? r.paging.next : null;
+  }
+  if (next) return null; // more than MAX_FRIEND_PAGES pages: do not store a partial list
+  const friendIds = [];
+  for (let i = 0; i < fbIds.length; i += 90) { // D1 allows 100 bound parameters per query
+    const chunk = fbIds.slice(i, i + 90);
+    const rows = await env.DB.prepare(`SELECT id FROM users WHERE fb_id IN (${chunk.map(() => "?").join(",")})`).bind(...chunk).all();
+    for (const row of rows.results) if (row.id !== userId) friendIds.push(row.id);
+  }
+  const now = Date.now();
+  const stmts = [
+    env.DB.prepare("DELETE FROM friendships WHERE user_id = ? OR friend_id = ?").bind(userId, userId),
+    env.DB.prepare(
+      `INSERT INTO friend_syncs (user_id, granted, synced_at) VALUES (?, 1, ?)
+       ON CONFLICT(user_id) DO UPDATE SET granted = 1, synced_at = excluded.synced_at`
+    ).bind(userId, now),
+  ];
+  const ins = env.DB.prepare("INSERT OR IGNORE INTO friendships (user_id, friend_id, created_at) VALUES (?, ?, ?)");
+  for (const f of friendIds) stmts.push(ins.bind(userId, f, now), ins.bind(f, userId, now));
+  await env.DB.batch(stmts);
+  return friendIds.length;
 }
 
 async function logout(request, env, url) {
@@ -234,8 +354,13 @@ async function deleteUserBy(env, column, value) {
   await ensureSchema(env.DB);
   const u = await env.DB.prepare(`SELECT id FROM users WHERE ${column} = ?`).bind(value).first();
   if (!u) return;
+  // D1 does not enforce foreign keys by default, so every table is cleaned explicitly
   await env.DB.batch([
     env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id),
+    env.DB.prepare("DELETE FROM friendships WHERE user_id = ? OR friend_id = ?").bind(u.id, u.id),
+    env.DB.prepare("DELETE FROM friend_syncs WHERE user_id = ?").bind(u.id),
+    env.DB.prepare("DELETE FROM challenges WHERE from_user = ? OR to_user = ?").bind(u.id, u.id),
+    env.DB.prepare("DELETE FROM rate_limits WHERE key LIKE ?").bind(`%:${u.id}`),
     env.DB.prepare("DELETE FROM users WHERE id = ?").bind(u.id),
   ]);
 }
@@ -279,7 +404,7 @@ async function avatar(env, id) {
 }
 
 // Same-origin check for state-changing calls (cookies are SameSite=Lax, this is a second guard).
-function sameOrigin(request, url) {
+export function sameOrigin(request, url) {
   const o = request.headers.get("origin");
   return !o || o === url.origin;
 }
@@ -290,6 +415,12 @@ export async function handleAuth(request, env) {
   const p = url.pathname;
   const m = request.method;
 
+  // Only rollanddraw.com.br (without www) is registered at Meta, and redirect_uri is built from the origin.
+  if (url.hostname.startsWith("www.") && (m === "GET" || m === "HEAD")) {
+    url.hostname = url.hostname.slice(4);
+    return Response.redirect(url.toString(), 301);
+  }
+
   if (p === "/auth/facebook" && m === "GET") return login(request, env, url);
   if (p === "/auth/facebook/callback" && m === "GET") return callback(request, env, url);
   if (p === "/auth/facebook/delete" && m === "POST") return dataDeletion(request, env, url);
@@ -297,7 +428,10 @@ export async function handleAuth(request, env) {
 
   if (p === "/api/me" && m === "GET") {
     const u = await currentUser(request, env);
-    return json({ login: fbReady(env), user: u ? publicUser(u) : null });
+    // the app id is public (it shows up in every Facebook dialog URL); the secret never leaves the worker
+    let friendsGranted = false;
+    if (u) friendsGranted = !!(await env.DB.prepare("SELECT granted FROM friend_syncs WHERE user_id = ?").bind(u.id).first())?.granted;
+    return json({ login: fbReady(env), appId: fbReady(env) ? env.FB_APP_ID : null, user: u ? publicUser(u) : null, friendsGranted });
   }
   if (p === "/api/me" && m === "DELETE") {
     if (!sameOrigin(request, url)) return json({ error: "forbidden" }, 403);
@@ -310,6 +444,22 @@ export async function handleAuth(request, env) {
   if (av && m === "GET") return avatar(env, +av[1]);
   if (p === "/api/exclusao" && m === "GET") return deletionStatus(env, url.searchParams.get("codigo"));
 
+  const social = await handleSocial(request, env, url);
+  if (social) return social;
+
   if (p.startsWith("/auth/") || p.startsWith("/api/")) return json({ error: "not found" }, 404);
   return null;
+}
+
+// Cron Trigger (wrangler.jsonc "triggers"): hourly cleanup, so the privacy policy promises hold
+// without depending on traffic.
+export async function cleanup(env) {
+  if (!env.DB) return;
+  await ensureSchema(env.DB);
+  const now = Date.now();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM challenges WHERE expires_at < ?").bind(now - 3600 * 1000),
+    env.DB.prepare("DELETE FROM rate_limits WHERE window < ?").bind(Math.floor(now / 60000) - 5),
+    env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now),
+  ]);
 }

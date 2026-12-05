@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Roll &amp; Draw</title>
+<style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#fdfbf4;color:#1f2a44;font:22px "Patrick Hand",cursive,sans-serif;text-align:center}</style>
+</head>
+<body>
+<!-- Messenger Send Dialog comes back here (redirect_uri). Facebook adds error_code/error_message when
+     the dialog is cancelled (4201) or fails, and success=1 (or nothing) when the message was sent. -->
+<p id="msg">Pronto.</p>
+<p><a href="/jogar/">Voltar para o jogo</a></p>
+<script>
+{
+  const q = new URLSearchParams(location.search + "&" + location.hash.slice(1));
+  const code = q.get("error_code");
+  const status = code === "4201" ? "cancelled" : code ? "error" : q.get("success") === "1" ? "sent" : "unknown";
+  const text = { sent: "Convite enviado!", cancelled: "Envio cancelado.", error: "Não deu para enviar o convite.", unknown: "Pronto." };
+  document.getElementById("msg").textContent = text[status];
+  if (window.opener) {
+    try { window.opener.postMessage({ type: "rd-invite", status }, location.origin); } catch (e) {}
+    window.close();
+  }
+}
+</script>
+</body>
+</html>

@@ -332,6 +332,24 @@ body[data-skin=fliperama]{--p2:#ffd23f;--p3:#7cff4f;--p4:#ff8a3d;--p5:#8f7bff}
 .net[hidden]{display:none}
 .top{display:flex;align-items:center;gap:10px}.top h1{flex:1}#home-btn,.top #opts,.top #helpbtn,.top #undo,.top #new{flex:none;width:46px;padding:0}
 .ibtn{min-width:46px;padding:0 10px;display:inline-grid;place-items:center}#again.ibtn{min-width:64px;min-height:56px;border-radius:16px}.hfoot #hopts{text-decoration:none}.hfoot #hacct,.hfoot #hout{text-decoration:none;padding:0}.hfoot [hidden]{display:none!important}
+.hfoot #hfriends{text-decoration:none;padding:0}
+@media(max-width:400px){.hfoot{gap:12px;flex-wrap:wrap}}
+.fpanel{position:fixed;inset:0;z-index:40;background:rgba(31,42,68,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.fpanel[hidden],.ftoast[hidden]{display:none}.fcard [hidden]{display:none!important}
+.fcard{width:min(420px,100%);max-height:86vh;overflow:auto;box-sizing:border-box;background:#fdfbf4 repeating-linear-gradient(transparent 0 25px,#bcd3ee 25px 26.5px);border:2.5px solid #1f2a44;border-radius:16px 12px 18px 14px/12px 18px 14px 16px;box-shadow:5px 6px 0 #1f2a44;padding:16px 18px 18px;color:#1f2a44;font-family:"Patrick Hand",cursive}
+.fhead{display:flex;align-items:center;gap:8px}.fhead h3{flex:1;margin:0;font:700 36px/1 Caveat,cursive}
+.fcard .ibtn,.ftoast .ibtn{width:44px;height:44px;border:2.5px solid #1f2a44;border-radius:50%;background:#fff;color:#1f2a44;box-shadow:2px 3px 0 #1f2a44;cursor:pointer;padding:0;display:inline-grid;place-items:center;flex:none}
+.fmsg{font-size:19px;margin:10px 0 6px}.fmsg:empty{display:none}
+.flist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.flist li{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #1f2a44;border-radius:12px;padding:8px 10px;font-size:21px}
+.flist li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flist img,.ftoast img{width:40px;height:40px;border-radius:50%;border:2px solid #1f2a44;object-fit:cover;flex:none}
+.flist .go{background:#fff6b8}.flist small{font-size:16px;color:#5a6680}
+.factions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.factions button{font:22px "Patrick Hand",cursive;border:2.5px solid #1f2a44;border-radius:12px;padding:8px 16px;box-shadow:3px 3px 0 #1f2a44;cursor:pointer;color:#1f2a44;background:#c9f0ff;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.factions .fbb{background:#1877f2;color:#fff}
+.ftoast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;width:min(420px,calc(100% - 24px));box-sizing:border-box;display:flex;align-items:center;gap:12px;background:#fff6b8;border:2.5px solid #1f2a44;border-radius:14px;box-shadow:4px 5px 0 #1f2a44;padding:10px 12px;color:#1f2a44;font:20px "Patrick Hand",cursive}
+.ftoast span{flex:1;min-width:0}.ftoast .yes{background:#d4f5dc}.ftoast .no{background:#ffd6e4}
 #hacct .av{width:38px;height:38px;border-radius:50%;border:2.5px solid #1f2a44;object-fit:cover;display:block;box-shadow:2px 2px 0 #1f2a44}
 #hacct .fb{width:38px;height:38px;border-radius:50%;background:#1877f2;display:grid;place-items:center;border:2.5px solid #1f2a44;box-shadow:2px 2px 0 #1f2a44;box-sizing:border-box}
 @media(max-width:480px){.top h1{font-size:24px!important;line-height:1.1!important}body[data-skin=fliperama] .top h1{font-size:14px!important;line-height:1.5!important}body[data-skin=magico] .top h1{font-size:19px!important}.top{gap:6px}#home-btn,.top #opts,.top #helpbtn,.top #undo,.top #new{width:40px;height:40px;min-height:40px}}.top #undo:disabled{opacity:.35;cursor:default;transform:none}
@@ -790,8 +808,15 @@ html.sala .home{display:none}
   </div>
   <div class="hcode" id="hcode" hidden><input id="hin" maxlength="6" placeholder="CÓDIGO" aria-label="Código da sala" autocomplete="off"><button id="hjoin" class="ibtn" aria-label="Entrar na sala" title="Entrar na sala"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg></button></div>
   <p class="hmsg" id="hmsg" role="status"></p>
-  <div class="hfoot"><button id="hhave">Tenho um código</button><button id="hacct" class="ibtn" hidden aria-label="Entrar com Facebook" title="Entrar com Facebook"></button><button id="hout" class="ibtn" hidden aria-label="Sair da conta" title="Sair da conta"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button><button id="hhelp" class="ibtn" aria-label="Como jogar" title="Como jogar"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button><button id="hopts" class="ibtn" aria-label="Opções" title="Opções"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
+  <div class="hfoot"><button id="hhave">Tenho um código</button><button id="hfriends" class="ibtn" hidden aria-label="Desafiar amigos" title="Desafiar amigos"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3.2"/><path d="M2.5 19.5c.4-3.6 2.6-5.5 5.5-5.5s5.1 1.9 5.5 5.5"/><path d="M15 4.5l5.5 5.5M20.5 4.5 15 10"/><path d="M14.5 15.5h6M17.5 12.5v6"/></svg></button><button id="hacct" class="ibtn" hidden aria-label="Entrar com Facebook" title="Entrar com Facebook"></button><button id="hout" class="ibtn" hidden aria-label="Sair da conta" title="Sair da conta"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button><button id="hhelp" class="ibtn" aria-label="Como jogar" title="Como jogar"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button><button id="hopts" class="ibtn" aria-label="Opções" title="Opções"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
 </div></div>
+<div class="fpanel" id="fpanel" hidden role="dialog" aria-modal="true" aria-labelledby="ftitle"><div class="fcard">
+  <div class="fhead"><h3 id="ftitle">Desafiar amigos</h3><button class="ibtn" id="frefresh" aria-label="Atualizar amigos" title="Atualizar amigos"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button><button class="ibtn" id="fclose" aria-label="Fechar" title="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p class="fmsg" id="fmsg" role="status"></p>
+  <ul class="flist" id="flist"></ul>
+  <div class="factions" id="factions"></div>
+</div></div>
+<div class="ftoast" id="ftoast" hidden role="alert"></div>
 <div class="wrap">
   <div class="top"><h1>Roll &amp; Draw</h1><button id="home-btn" aria-label="Início" title="Início"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button id="new" aria-label="Novo jogo" title="Novo jogo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button><button id="undo" aria-label="Desfazer" title="Desfazer"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px"><path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="cardsbtn" aria-haspopup="dialog" aria-label="Minhas cartas" title="Minhas cartas" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="11" height="16" rx="2" transform="rotate(-10 8.5 13)"/><rect x="9" y="3" width="11" height="16" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M14.5 7.5l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="currentColor" stroke="none"/></svg><span class="cbadge" id="cbadge"></span></button><button id="helpbtn" aria-haspopup="dialog" aria-label="Como jogar" title="Como jogar"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button><button id="opts" aria-haspopup="dialog" aria-label="Opções" title="Opções"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
   <div class="scores" id="scores"></div>
@@ -799,7 +824,7 @@ html.sala .home{display:none}
     <span class="msg" id="netmsg">Jogue online: crie uma sala e mande o link para um amigo.</span>
     <button class="main ibtn" id="mkroom" aria-label="Criar sala online" title="Criar sala online"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></button>
     <input id="roomin" maxlength="6" placeholder="Código" aria-label="Código da sala"><button id="join" class="ibtn" aria-label="Entrar na sala" title="Entrar na sala"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg></button>
-    <button id="share" class="ibtn" hidden aria-label="Copiar link da sala" title="Copiar link da sala"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></svg></button><button id="leave" class="ibtn" hidden aria-label="Sair da sala" title="Sair da sala"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
+    <button id="invite" class="ibtn" hidden aria-label="Convidar amigos" title="Convidar amigos"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg></button><button id="share" class="ibtn" hidden aria-label="Copiar link da sala" title="Copiar link da sala"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></svg></button><button id="leave" class="ibtn" hidden aria-label="Sair da sala" title="Sair da sala"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
   </div>
   <div class="sheet">
     <p class="status" id="status"></p>
@@ -852,6 +877,8 @@ html.sala .home{display:none}
 <script>
 // Online rooms run on the Cloudflare Worker that serves this page (WebSocket at /ws/<room>)
 window.DOTS_ONLINE=/^https?:$/.test(location.protocol);
+// only rollanddraw.com.br (without www) is registered for Facebook Login
+if (location.hostname.startsWith("www.")) location.replace(location.href.replace("//www.", "//"));
 </script>
 <script>
 {
@@ -1403,7 +1430,7 @@ function wsChannel(code){const h={};let ws,closed=false;const q=[];
     send(m){const s=JSON.stringify({t:m.event,p:m.payload});if(ws&&ws.readyState===1)ws.send(s);else q.push(s)},
     subscribe(fn){h.subscribed=()=>fn("SUBSCRIBED")},track(){return Promise.resolve()},close(){closed=true;ws&&ws.close()}}}
 function netUi(){
-  const on=net.on;$("net").hidden=!on;netEl.mk.hidden=on;netEl.in.hidden=on;netEl.join.hidden=on;netEl.share.hidden=!on;netEl.leave.hidden=!on;
+  const on=net.on;$("net").hidden=!on;netEl.mk.hidden=on;netEl.in.hidden=on;netEl.join.hidden=on;netEl.share.hidden=!on;$("invite").hidden=!on;netEl.leave.hidden=!on;
   $("mode").disabled=on;$("np").disabled=on&&net.seat!==0;$("rule").disabled=on&&net.seat!==0;$("dicen").disabled=on&&net.seat!==0;$("skin").disabled=on&&net.seat!==0;$("size").disabled=on&&net.seat!==0;$("new").disabled=on&&net.seat!==0;
   if(!on)netEl.msg.textContent=canNet()?"Jogue online: crie uma sala e mande o link para um amigo.":"O modo online funciona na versão publicada do jogo, fora do Claude.";
   else{netEl.msg.innerHTML="";const t=document.createElement("span");t.textContent=net.ready?"Sala ":"Sala criada. Mande o link: ";const c=document.createElement("span");c.className="code";c.textContent=net.code;netEl.msg.append(t,c)}
@@ -1435,7 +1462,8 @@ function connect(code,seat){
 }
 net.push=()=>net.ch&&net.ch.send({type:"broadcast",event:"state",payload:{st}});
 net.sendName=()=>net.ch&&net.ch.send({type:"broadcast",event:"name",payload:{seat:net.seat,name:st.names[net.seat]}});
-function leaveRoom(){if(net.ch)net.ch.close();Object.assign(net,{on:false,ch:null,ready:false});
+const roomHooks={leave:null}; // set by the friends/challenges code below
+function leaveRoom(){if(roomHooks.leave)roomHooks.leave();if(net.ch)net.ch.close();Object.assign(net,{on:false,ch:null,ready:false});
   try{window.history.replaceState(null,"",location.pathname)}catch(e){}$("mode").value="local";builtNp=0;netUi();newGame()}
 const newCode=()=>Array.from({length:5},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join("");
 netEl.mk.onclick=()=>{$("mode").value="net";connect(newCode(),0)};
@@ -1593,12 +1621,126 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
   btn.onclick=()=>{
     if(!user){location.href="/auth/facebook?volta="+encodeURIComponent(location.pathname+location.search);return}
     out.hidden=!out.hidden;$("hmsg").textContent=out.hidden?"":"Olá, "+user.firstName+"!"};
-  out.onclick=async()=>{try{await fetch("/auth/logout",{method:"POST"})}catch(e){}user=null;$("hmsg").textContent="";paint()};
+  out.onclick=async()=>{try{await fetch("/auth/logout",{method:"POST"})}catch(e){}user=null;$("hmsg").textContent="";paint();$("hfriends").hidden=true;stopPolling()};
+
+  // ---------- invite: share sheet on phones, Messenger Send Dialog on desktop, copy link as fallback ----------
+  let appId=null;
+  const isTouch=()=>matchMedia("(pointer: coarse)").matches;
+  async function copyLink(u){try{await navigator.clipboard.writeText(u);netEl.msg.textContent="Link copiado. Cole para o seu amigo."}catch(e){netEl.msg.textContent=u}}
+  async function invite(code){
+    const u=roomUrl(code);
+    if(navigator.share&&(isTouch()||!appId)){
+      try{await navigator.share({title:"Roll & Draw",text:"Bora jogar Roll & Draw? Entre na minha sala "+code+":",url:u});return}
+      catch(e){if(e&&e.name==="AbortError")return}
+    }
+    if(appId&&!isTouch()){
+      const d=new URL("https://www.facebook.com/dialog/send");
+      d.search=new URLSearchParams({app_id:appId,link:u,redirect_uri:location.origin+"/fechar/"}).toString();
+      const w=window.open(d.toString(),"fbsend","width=640,height=600");
+      if(w)return;
+    }
+    copyLink(u);
+  }
+  $("invite").onclick=()=>{if(net.on)invite(net.code)};
+  addEventListener("message",e=>{
+    if(e.origin!==location.origin||!e.data||e.data.type!=="rd-invite")return;
+    const t={sent:"Convite enviado pelo Messenger.",cancelled:"Envio cancelado.",error:"Não deu para enviar pelo Messenger. Copie o link da sala."}[e.data.status];
+    if(t&&net.on)netEl.msg.textContent=t;
+  });
+
+  // ---------- challenge Facebook friends who also play ----------
+  const panel=$("fpanel"),list=$("flist"),fmsg=$("fmsg"),acts=$("factions"),toast=$("ftoast");
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  const avatarSrc=p=>p.avatar||"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#c9f0ff"/><text x="20" y="27" font-family="sans-serif" font-size="18" text-anchor="middle" fill="#1f2a44">'+esc((p.firstName||"?")[0])+'</text></svg>');
+  const I_GO='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>';
+  const I_YES='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  const I_NO='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const askFriends=()=>{location.href="/auth/facebook?amigos=1&volta="+encodeURIComponent("/jogar/")};
+  const api=(path,opt)=>fetch(path,Object.assign({credentials:"same-origin"},opt)).then(async r=>({ok:r.ok,status:r.status,data:await r.json().catch(()=>({}))}));
+  function inviteByLink(){closePanel();hideHome();$("mode").value="net";const c=newCode();connect(c,0);invite(c)}
+  function setActions(withAuth){
+    acts.innerHTML="";
+    if(withAuth){const b=document.createElement("button");b.className="fbb";b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path fill="#1877f2" d="M13.6 22v-7.6h2.6l.4-3h-3V9.5c0-.9.3-1.5 1.5-1.5h1.6V5.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V22z"/></svg>Ver meus amigos';b.onclick=askFriends;acts.append(b)}
+    const l=document.createElement("button");l.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>Convidar por link';l.onclick=inviteByLink;acts.append(l);
+  }
+  async function openPanel(note){
+    panel.hidden=false;list.innerHTML="";fmsg.textContent=note||"Carregando...";acts.innerHTML="";$("frefresh").hidden=true;
+    const r=await api("/api/friends").catch(()=>null);
+    if(!r||!r.ok){fmsg.textContent="Não deu para carregar os amigos agora.";setActions(false);return}
+    const d=r.data;$("frefresh").hidden=!d.granted;
+    if(d.granted!==friendsGranted){friendsGranted=d.granted;if(friendsGranted)startPolling();else stopPolling()}
+    if(!d.granted){fmsg.textContent=note||"Para ver quais amigos do Facebook jogam Roll & Draw, autorize a lista de amigos. Só aparecem amigos que também autorizaram.";setActions(true);return}
+    if(!d.friends.length){fmsg.textContent=note||"Nenhum amigo seu jogou ainda. Mande o link de uma sala para chamar alguém.";setActions(false);return}
+    fmsg.textContent=note||"";
+    for(const f of d.friends){const li=document.createElement("li");li.innerHTML='<img alt=""><span></span><button class="ibtn go" aria-label="Desafiar" title="Desafiar">'+I_GO+'</button>';
+      li.querySelector("img").src=avatarSrc(f);li.querySelector("span").textContent=f.name;
+      li.querySelector("button").onclick=()=>challenge(f);list.append(li)}
+    setActions(false);
+  }
+  function closePanel(){panel.hidden=true}
+  $("fclose").onclick=closePanel;$("frefresh").onclick=askFriends;
+  panel.addEventListener("click",e=>{if(e.target===panel)closePanel()});
+  $("hfriends").onclick=()=>openPanel();
+
+  let waiting=null; // challenge I sent and am hosting: {id, name}
+  async function challenge(f){
+    fmsg.textContent="Enviando desafio...";
+    const r=await api("/api/challenges",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({to:f.id})}).catch(()=>null);
+    if(!r||!r.ok){fmsg.textContent=r&&r.status===429?"Calma! Espere um pouco antes de desafiar de novo.":"Não deu para enviar o desafio.";return}
+    closePanel();hideHome();$("mode").value="net";connect(r.data.code,0);
+    waiting={id:r.data.id,name:f.firstName};showWaiting();setTimeout(showWaiting,800);startPolling();
+  }
+
+  function cancelWaiting(){
+    if(!waiting)return;const id=waiting.id;waiting=null;
+    // keepalive: still sent when the tab is closing; browsers send Origin on fetch POST
+    fetch("/api/challenges/"+encodeURIComponent(id)+"/cancel",{method:"POST",credentials:"same-origin",keepalive:true}).catch(()=>{});
+  }
+  roomHooks.leave=cancelWaiting;
+  addEventListener("pagehide",()=>{if(waiting&&!net.ready)cancelWaiting()});
+  function showWaiting(){if(waiting&&net.on&&!net.ready)netEl.msg.textContent="Desafio enviado para "+waiting.name+". Esperando..."}
+  // light polling (15 s) for challenges, only while the tab is visible
+  let timer=null,shown="",friendsGranted=false;
+  function stopPolling(){clearTimeout(timer);timer=null}
+  function startPolling(){stopPolling();timer=setTimeout(poll,document.hidden?15000:1000)}
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&user&&friendsGranted)startPolling()});
+  async function poll(){
+    timer=setTimeout(poll,15000);
+    if(document.hidden||!user)return;
+    const r=await api("/api/challenges").catch(()=>null);
+    if(!r||!r.ok){if(r&&r.status===401){user=null;paint();stopPolling()}return}
+    const inc=r.data.incoming[0];
+    if(inc&&!(net.on&&net.ready)&&shown!==inc.id)showChallenge(inc);
+    if(!inc&&!toast.hidden&&shown){toast.hidden=true;shown=""}
+    if(waiting&&(!net.on||net.ready))waiting=null; // friend arrived (or room gone): nothing to cancel
+    showWaiting();
+    if(waiting){const o=r.data.outgoing.find(x=>x.id===waiting.id);
+      if(o&&o.status==="declined"){netEl.msg.textContent=waiting.name+" recusou o desafio.";waiting=null}
+      else if(o&&o.status==="expired"){netEl.msg.textContent=waiting.name+" não respondeu a tempo.";waiting=null}
+      else if(o&&o.status==="accepted")waiting=null}
+  }
+  function showChallenge(c){
+    shown=c.id;toast.innerHTML='<img alt=""><span></span><button class="ibtn yes" aria-label="Aceitar" title="Aceitar">'+I_YES+'</button><button class="ibtn no" aria-label="Recusar" title="Recusar">'+I_NO+'</button>';
+    toast.querySelector("img").src=avatarSrc(c.from);toast.querySelector("span").textContent=c.from.firstName+" te desafiou!";toast.hidden=false;
+    toast.querySelector(".yes").onclick=async()=>{toast.hidden=true;
+      const r=await api("/api/challenges/"+encodeURIComponent(c.id)+"/accept",{method:"POST"}).catch(()=>null);
+      if(!r||!r.ok){$("hmsg").textContent="Esse desafio já expirou.";return}
+      if(net.on)leaveRoom();closePanel();hideHome();$("mode").value="net";connect(r.data.code,-1)};
+    toast.querySelector(".no").onclick=()=>{toast.hidden=true;api("/api/challenges/"+encodeURIComponent(c.id)+"/decline",{method:"POST"}).catch(()=>{})};
+  }
+
   if(!canNet())return;
   fetch("/api/me",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{
     if(!d||!d.login)return;
+    appId=d.appId||null;
     user=d.user;paint();
     if(!user)return;
+    $("hfriends").hidden=false;friendsGranted=!!d.friendsGranted;if(friendsGranted)startPolling();
+    // back from the Facebook friends permission: show the result in the panel
+    const q=new URLSearchParams(location.search),a=q.get("amigos");
+    if(a){q.delete("amigos");try{window.history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:""))}catch(e){}
+      openPanel(a==="negado"?"Sem a lista de amigos não dá para desafiar ninguém, mas você ainda pode convidar por link."
+        :a==="erro"?"O Facebook não respondeu agora. Seus amigos continuam como estavam; tente atualizar daqui a pouco.":"")}
     // first time this account is seen on this device: use its first name as player 1
     if(store.get("dots.fbuid","")!==String(user.id)){store.set("dots.fbuid",String(user.id));store.set("dots.n0",user.firstName);
       const i=$("n0");if(!net.on&&st&&st.kinds&&!st.kinds[0]){st.names[0]=user.firstName;if(i)i.value=user.firstName;render()}
