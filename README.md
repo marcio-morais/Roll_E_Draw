@@ -6,6 +6,7 @@ Jogo dos pontinhos (*dots and boxes*) com dados, cartas mágicas e 10 temas. Rod
 
 ## Como jogar
 
+- Antes da partida, cada jogador joga dois dados. Quem somar mais começa e a vez segue da maior soma para a menor. Quem empatar joga de novo, só entre os empatados.
 - Na sua vez, ligue dois pontinhos vizinhos com um traço.
 - Quem fecha o quarto lado de um quadradinho marca o quadrado e joga de novo.
 - Ganha quem fechar mais quadrados quando o tabuleiro acabar.
@@ -14,6 +15,8 @@ Jogo dos pontinhos (*dots and boxes*) com dados, cartas mágicas e 10 temas. Rod
 
 - No começo da vez, toque no dado de 1 a 6 vezes (o número de rolagens se escolhe em Opções; o padrão é 4).
 - A soma dos dados é o número de traços da vez. O número grande vai descendo a cada traço até chegar a 0.
+- O dado gira enquanto você toca nele ou segura o dedo. O número só vale 2 segundos depois do último toque.
+- Fechou um quadrado e ainda tem traços? Os quadrados ligados a ele que só precisam de um traço se fecham sozinhos, um traço cada, enquanto sobrarem traços.
 
 ### Moedas e cartas (Draw)
 
@@ -34,6 +37,12 @@ As cartas só existem na regra com dado.
 | Mais três | +3 traços |
 
 ![Cartas](docs/img/cartas.png)
+
+### Sala online
+
+- Quem entra na sala informa o nome e a cor do traço (a tela já vem com os últimos usados). Cor já escolhida por outro jogador fica bloqueada.
+- Só o anfitrião muda as opções da partida (tabuleiro, regra, rolagens), e só antes de começar. Depois de começar elas ficam travadas. Tema e sons são de cada um.
+- O anfitrião começa a partida com o botão ▶ (precisa de pelo menos 2 jogadores, até 6). Quem entra depois disso fica assistindo.
 
 ### Opções
 
