@@ -8,6 +8,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<script>/* room links open the room directly: keep the start screen hidden until the script decides */if(/[?&]sala=/.test(location.search))document.documentElement.classList.add("sala")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&family=Orbitron:wght@800&family=Pirata+One&family=Fredoka:wght@700&family=Baloo+2:wght@800&family=Grandstander:wght@800&family=Press+Start+2P&family=Cinzel:wght@700;900&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -698,11 +699,12 @@ body[data-skin=pirata] .cardfx .big.tcard.timg{width:min(240px,62vw)}
   .rollbtn .cube{transform:scale(2.4)}
   .dsum{font-size:100px}
 }
+html.sala .home{display:none}
 </style>
 </head>
 <body data-skin="caderno">
 <div id="scene" aria-hidden="true"></div>
-<div class="home" id="home" hidden><div class="hcol">
+<div class="home" id="home"><div class="hcol">
   <h2 class="htitle">Roll &amp;<br><span>Draw</span></h2>
   <p class="hsub">Quem fechar mais quadradinhos ganha!</p>
   <div id="hboard"></div>
@@ -1438,7 +1440,8 @@ function start(data){
   syncDiceUi();
   netUi();
   const q=new URLSearchParams(location.search).get("sala");
-  if(!(q&&canNet())&&!(data&&data.st&&data.st.edges))showHome();
+  if(!(q&&canNet())&&!(data&&data.st&&data.st.edges))showHome();else hideHome();
+  document.documentElement.classList.remove("sala");
   if(q&&canNet()){const c=q.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);let seat=-1;try{seat=sessionStorage.getItem("dots.seat."+c)==="0"?0:-1;net.me=sessionStorage.getItem("dots.me."+c)||net.me}catch(e){}$("mode").value="net";connect(c,seat)}
 }
 window.claude?.hot?.snapshot?.(()=>({st,history:history.slice(-30)}));
