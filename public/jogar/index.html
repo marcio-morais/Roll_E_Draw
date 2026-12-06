@@ -851,6 +851,11 @@ html.sala .home{display:none}
 .autobox{animation:autobox .45s cubic-bezier(.2,1.5,.4,1) var(--d) both;transform-box:fill-box;transform-origin:center}
 @keyframes autobox{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.e.auto,.autobox{animation:none}}
+</style><style>
+#over .card{display:grid;grid-template-columns:auto auto;justify-content:center;gap:10px}
+#over .card p,#over .card small{grid-column:1/-1}
+#quit.ibtn{min-width:64px;min-height:56px;border-radius:16px}
+#over .againnote{grid-column:1/-1;margin:0;font-size:13px}#over .againnote[hidden]{display:none}
 </style>
 </head>
 <body data-skin="caderno">
@@ -898,7 +903,7 @@ html.sala .home{display:none}
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" filterUnits="userSpaceOnUse" x="-50" y="-50" width="2000" height="2000"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter><filter id="roughb" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter></svg>
     <div class="bwrap" id="bwrap"><svg id="board" role="img" aria-label="Tabuleiro"></svg></div>
     <div class="zoom" id="zoom" hidden><button id="zout" aria-label="Diminuir zoom">−</button><button id="zin" aria-label="Aumentar zoom">+</button></div>
-    <div class="over" id="over"><div class="card"><p id="win"></p><small id="winsub"></small><button class="main ibtn" id="again" aria-label="Jogar de novo" title="Jogar de novo"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button></div></div>
+    <div class="over" id="over"><div class="card"><p id="win"></p><small id="winsub"></small><button class="ibtn" id="quit" aria-label="Sair" title="Sair"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button><button class="main ibtn" id="again" aria-label="Recomeçar" title="Recomeçar"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button><small class="againnote" id="againnote" hidden>O anfitrião recomeça a partida</small></div></div>
   </div>
   <div class="dock" id="dock" hidden>
     <div class="dleft"><div class="dice" id="dice"></div><span class="tot" id="tot"></span><p class="hint" id="hint"></p></div>
@@ -1189,8 +1194,8 @@ function apply(s,e){
   const nx=nextSeat(s);
   if(s.dice){s.moved=(s.moved||0)+1;if(closed&&s.coins)s.coins[s.turn]+=closed;s.left--;
     if(closed&&s.left>0&&!s.done)closed+=chainClose(s,shut);
-    if(s.left<=0&&!s.done){s.turn=nextSeat(s);newTurn(s)}}
-  else if(!closed)s.turn=nx;
+    if(s.left<=0&&!s.done){s.turn=nextSeat(s);s.tn=(s.tn||0)+1;newTurn(s)}}
+  else if(!closed){s.turn=nx;s.tn=(s.tn||0)+1}
   return closed;
 }
 // dice rule: after closing a square with strokes left, the squares chained to it that miss a single side
@@ -1312,7 +1317,7 @@ const PLACE={1:"rotateY(0deg)",2:"rotateY(90deg)",3:"rotateX(90deg)",4:"rotateX(
 const ROT={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]};
 $("c3").innerHTML=[1,2,3,4,5,6].map(v=>`<div class="f" style="transform:${PLACE[v]} translateZ(27px)">${Array.from({length:9},(_,k)=>`<i class="${PIPS[v].includes(k)?"on":""}"></i>`).join("")}</div>`).join("");
 let shownRoll=0,shownOrd=0;
-const ROLL_MS=2000; // the die keeps spinning; the number only counts this long after the last tap (or after letting go)
+const ROLL_MS=1300; // the die keeps spinning; the number only counts this long after the last tap (or after letting go)
 const spin={on:false,hold:false,t:0,raf:0,rx:-20,ry:25,last:0,remote:false,rt:0,g:""};
 function spinStart(remote){spin.remote=!!remote;if(spin.on)return;spin.on=true;const c3=$("c3"),rb=$("roll");rb.classList.add("spinning");c3.style.transition="none";spin.last=performance.now();
   const step=now=>{const dt=Math.min(50,now-spin.last);spin.last=now;spin.rx+=dt*.62;spin.ry+=dt*.9;c3.style.transform=`rotateX(${spin.rx}deg) rotateY(${spin.ry}deg)`;spin.raf=requestAnimationFrame(step)};
@@ -1322,7 +1327,7 @@ function spinStop(){clearTimeout(spin.t);clearTimeout(spin.rt);cancelAnimationFr
 function spinCube(v){const [rx,ry]=ROT[v]||[0,0],up=(cur,base)=>base+360*Math.ceil((cur+300-base)/360);spin.rx=up(spin.rx,rx-20);spin.ry=up(spin.ry,ry+25);
   $("c3").style.transform=`rotateX(${spin.rx}deg) rotateY(${spin.ry}deg)`}
 // the computer (or anyone else) spinning: show it for a moment, then do the throw
-function spinFor(fn,ms){const g=st.gid;spinStart(true);clearTimeout(spin.rt);spin.rt=setTimeout(()=>{spinStop();if(st.gid===g)fn()},ms||1600)}
+function spinFor(fn,ms){const g=st.gid;spinStart(true);clearTimeout(spin.rt);spin.rt=setTimeout(()=>{spinStop();if(st.gid===g)fn()},ms||ROLL_MS)}
 function canRollHere(){if(st.done)return false;const ph=PH(st);if(ph==="lobby")return false;if(ph==="play"&&!needRoll(st))return false;if(cpuTurn())return false;
   if(typeof net!=="undefined"&&net.on&&(net.seat!==st.turn||!net.ready))return false;return true}
 function doRoll(){if(PH(st)==="order")rollOrder(st);else{if(!needRoll(st))return;rollDice(st)}
@@ -1477,11 +1482,12 @@ function render(){
   else if(ph==="order"&&st.ord){const t=st.ord.tie;s.innerHTML=t?`Empate! ${t.map(nm).join(" e ")} jogam de novo`:`Quem começa? Vez de ${nm(st.turn)} jogar os dados`}
   else if(st.ord&&st.ord.done&&!st.last&&!(st.roll||[]).length){s.innerHTML=`${nm(st.turn)} começa!`}
   else{s.innerHTML=net.on&&net.seat===st.turn?`Sua vez, <b>${esc(st.names[st.turn])}</b>`:`Vez de <b>${esc(st.names[st.turn])}</b>${cpuTurn()?" pensando…":""}`}
-  $("undo").disabled=!canUndo()||net.on;
+  $("undo").disabled=!canUndo();
   if(!net.on)$("t0").textContent="caneta verde-água";
   renderDock();
   summary();fitSoon();
   const ov=$("over");ov.classList.toggle("show",st.done);
+  if(st.done){const guest=net.on&&!isHost();$("again").disabled=guest;$("againnote").hidden=!guest}
   if(st.done&&winShown!==(st.gid||"g")+st.score.join("-")){winShown=(st.gid||"g")+st.score.join("-");const best=Math.max(...st.score),cs=getComputedStyle(svg),cols=st.score.map((v,i)=>v===best?colorOf(i):"").filter(Boolean);
     setTimeout(()=>fireworks(cols.length?cols:["#ffd23f"]),350)}
   if(st.done){const best=Math.max(...st.score),win=st.score.map((v,i)=>v===best?i:-1).filter(i=>i>=0);$("win").textContent=win.length>1?"Empate: "+win.map(i=>st.names[i]).join(" e ")+"!":`${st.names[win[0]]} venceu!`;$("winsub").textContent=st.score.map((v,i)=>`${st.names[i]} ${v}`).join(" · ")+` · ${st.n}×${st.n}`;$("win").style.color=win.length>1?"var(--ink)":col(win[0])}
@@ -1491,11 +1497,24 @@ const isCpu=()=>!!(st.kinds&&st.kinds.some(k=>k));
 const cpuTurn=()=>!!(st.kinds&&st.kinds[st.turn])&&!(typeof net!=="undefined"&&net.on);
 
 // with dice, undo only works inside the current roll: the dice results stay
-function canUndo(){if(!history.length)return false;const prev=history[history.length-1];if(st.dice&&((prev.rolled||0)!==(st.rolled||0)||(prev.cv||0)!==(st.cv||0)))return false;return true}
+// undo takes back only the last stroke, once per player per turn (online: only your own, while nobody played after it)
+function canUndo(){if(PH(st)!=="play"||st.done)return false;
+  if(net.on){const u=st.undo;return !!u&&u.p===net.seat&&st.last===u.last&&(st.rolled||0)===u.rolled&&(st.cv||0)===u.cv&&!(st.undoUsed&&st.undoUsed[u.p]===u.tn)}
+  if(!history.length)return false;const prev=history[history.length-1];
+  if(st.dice&&((prev.rolled||0)!==(st.rolled||0)||(prev.cv||0)!==(st.cv||0)))return false;
+  return !(prev.undoUsed&&prev.undoUsed[prev.turn]===(prev.tn||0))}
+function undoNet(){const u=st.undo;for(const k of u.e)delete st.edges[k];for(const k of u.b)delete st.boxes[k];
+  const {coinsP,...rest}=u.s;Object.assign(st,rest);if(st.coins&&coinsP!=null)st.coins[u.p]=coinsP;
+  st.undoUsed=Object.assign({},st.undoUsed,{[u.p]:u.tn});st.undo=null;st.seq=(st.seq||0)+1;render();net.push()}
 function play(e){
   if(PH(st)!=="play"||st.done||e in st.edges||(st.dice&&st.left<=0))return;
-  if(net.on){if(net.seat!==st.turn||!net.ready)return;history=[];apply(st,e);st.seq=(st.seq||0)+1;render();net.push();return}
-  history.push(clone(st));if(history.length>200)history.shift();
+  if(net.on){if(net.seat!==st.turn||!net.ready)return;history=[];
+    // what this stroke changes, so its player can take it back (coins: only the player's own, they are private)
+    const be=new Set(Object.keys(st.edges)),bb=new Set(Object.keys(st.boxes)),p=st.turn;
+    const u={p,tn:st.tn||0,s:JSON.parse(JSON.stringify({turn:st.turn,left:st.left,moved:st.moved,rollDone:st.rollDone,roll:st.roll,extra:st.extra,luck:st.luck,done:st.done,last:st.last,score:st.score,tn:st.tn||0,burst:st.burst||null,auto:st.auto||null,coinsP:st.coins?st.coins[p]:null}))};
+    apply(st,e);u.e=Object.keys(st.edges).filter(k=>!be.has(k));u.b=Object.keys(st.boxes).filter(k=>!bb.has(k));u.last=st.last;u.rolled=st.rolled||0;u.cv=st.cv||0;st.undo=u;
+    st.seq=(st.seq||0)+1;render();net.push();return}
+  history=[clone(st)];
   apply(st,e);render();scheduleCpu();
 }
 function scheduleCpu(){
@@ -1503,7 +1522,7 @@ function scheduleCpu(){
   if(cpuTurn()&&!st.done)cpuTimer=setTimeout(()=>{
     if(PH(st)==="order"){spinFor(()=>{rollOrder(st);render();scheduleCpu()});return}
     if(cpuCards()){render();scheduleCpu();return}
-    if(needRoll(st)){spinFor(()=>{rollDice(st);render();scheduleCpu()},1300);return}
+    if(needRoll(st)){spinFor(()=>{rollDice(st);render();scheduleCpu()});return}
     const e=cpuMove(st);apply(st,e);render();scheduleCpu()},PH(st)==="order"?700:needRoll(st)?500:550);
 }
 svg.addEventListener("click",ev=>{if(drag.suppress)return;const t=ev.target.closest(".hit");if(t)play(t.dataset.e)});
@@ -1554,13 +1573,23 @@ $("rule").onchange=()=>{store.set("dots.rule",$("rule").value);syncDiceUi();newG
 $("dicen").onchange=()=>{store.set("dots.dicen",$("dicen").value);newGame()};
 function syncDiceUi(){if(typeof syncChips==="function"&&$("g-skin"))syncChips()}
 $("skin").onchange=()=>{store.set("dots.skin",$("skin").value);st.skin=$("skin").value;render()}; // theme is personal, also online
-$("new").onclick=newGame;$("again").onclick=newGame;
+$("new").onclick=newGame;$("again").onclick=()=>rematch();$("quit").onclick=()=>showHome();
+// play again with the same players and options: the previous winner starts and turns follow the ranking
+function rematch(){const prev=st,all=[...Array(prev.np).keys()];spinStop();clearTimeout(cpuTimer);history=[];
+  const keep=net.on?all.filter(p=>seatOnline(p)):all;if(net.on&&(!isHost()||keep.length<2)){if(isHost())newGame();return}
+  const before=Array.isArray(prev.order)&&prev.order.length===prev.np?prev.order:all;
+  const rank=keep.slice().sort((a,b)=>prev.score[b]-prev.score[a]||before.indexOf(a)-before.indexOf(b));
+  if(net.on){const seats={};for(const [id,p] of Object.entries(prev.seats||{}))if(keep.includes(p))seats[id]=keep.indexOf(p);
+    hostLobby(keep.map(p=>prev.names[p]),keep.map(p=>(prev.colors||[])[p]),seats)}
+  else{st=fresh(prev.n,"local",prev.names.slice(),prev.dice?"dice":"normal",(prev.kinds||[]).slice(),prev.level);st.diceN=prev.diceN||4}
+  st.phase="play";st.order=rank.map(p=>keep.indexOf(p));st.turn=st.order[0];st.ord={done:true,tiers:[],rolls:{},last:{}};newTurn(st);
+  if(net.on){net.ready=true;builtNp=0;netUi();render();net.push()}else{render();scheduleCpu()}}
 $("size").onchange=()=>{if(!net.on)store.set("dots.size",$("size").value);newGame()};
 $("np").onchange=()=>{store.set("dots.np",$("np").value);buildMenuNames();if(!net.on)newGame()};
 $("level").onchange=()=>{store.set("dots.level",$("level").value);newGame()};
-$("undo").onclick=()=>{clearTimeout(cpuTimer);if(!canUndo())return;
-  // against the computer, undo back to the human's last turn
-  do{st=history.pop()}while(cpuTurn()&&history.length);render();scheduleCpu()};
+$("undo").onclick=()=>{if(!canUndo())return;if(net.on){undoNet();return}clearTimeout(cpuTimer);
+  // back to just before the last stroke made by a person (moves the computer made after it go too)
+  const prev=history.pop();prev.undoUsed=Object.assign({},prev.undoUsed,{[prev.turn]:prev.tn||0});st=prev;history=[];render();scheduleCpu()};
 
 
 // --- online ---
@@ -1640,7 +1669,8 @@ function connectNow(code,me){
     const ms=st.seats&&st.seats[net.me];net.seat=typeof ms==="number"?ms:-1;if(mine&&net.seat>=0&&net.seat<st.np)st.names[net.seat]=mine;
     builtNp=0;$("size").value=st.n;$("rule").value=st.dice?"dice":"normal";$("dicen").value=st.diceN||4;syncDiceUi();
     if(spin.remote)spinStop();
-    net.ready=PH(st)!=="lobby";netUi();render();if(first)firstState()});
+    net.ready=PH(st)!=="lobby";netUi();render();if(first)firstState();else if(PH(st)==="lobby"&&net.seat<0&&!net.asked)askToSit(false)});
+  ch.on("broadcast",{event:"nostate"},()=>{if(net.got)return;leaveRoom();showHome();$("hmsg").textContent="Essa sala foi fechada. Crie uma sala nova."});
   ch.on("broadcast",{event:"spin"},({payload})=>{if(!payload||payload.seat===net.seat||spin.on)return;spinStart(true);clearTimeout(spin.rt);spin.rt=setTimeout(()=>{if(spin.remote)spinStop()},15000)});
   ch.on("broadcast",{event:"name"},({payload})=>{const p=payload;if(!p||typeof p.seat!=="number"||p.seat<0||p.seat>=st.np||p.seat===net.seat)return;st.names[p.seat]=String(p.name||"").slice(0,14)||"Jogador";const i=$("n"+p.seat);if(i)i.value=st.names[p.seat];render()});
   ch.on("broadcast",{event:"hello"},({payload})=>{if(!isHost()||!payload||typeof payload.id!=="string")return;
@@ -1654,6 +1684,7 @@ function connectNow(code,me){
     else{st.names[seat]=name;st.colors[seat]=color;st.seq=(st.seq||0)+1}
     builtNp=0;netUi();render();net.push()});
   ch.on("presence",{event:"sync"},(n,ids)=>{net.n=n;net.ids=ids?new Set(ids):null;const off=offlineSeats();
+    clearTimeout(net.hostT);if(net.ids&&st.host&&!net.ids.has(st.host))net.hostT=setTimeout(claimHost,4000); // a reload gets a few seconds
     if(net.ready&&(ids?off.length:n<st.np)){const who=off.map(p=>st.names[p]);netEl.msg.textContent=who.length?who.join(" e ")+(who.length>1?" saíram":" saiu")+" da sala. Esperando voltar…":"Alguém saiu da sala. Esperando voltar…"}else netUi();
     render()});
   ch.on("presence",{event:"join"},({key})=>{if(key===net.me)return;if(isHost())net.push();else sayHello()});
@@ -1682,7 +1713,13 @@ function offlineSeats(){const r=[];for(let p=0;p<st.np;p++)if(!seatOnline(p))r.p
 net.push=()=>net.ch&&net.ch.send({type:"broadcast",event:"state",payload:{st}});
 net.sendName=()=>net.ch&&net.ch.send({type:"broadcast",event:"name",payload:{seat:net.seat,name:st.names[net.seat]}});
 const roomHooks={leave:null}; // set by the friends/challenges code below
-function leaveRoom(){if(roomHooks.leave)roomHooks.leave();if(net.ch)net.ch.close();clearTimeout(net.waitT);spinStop();$("npanel").hidden=true;Object.assign(net,{on:false,ch:null,ready:false,ids:null,joinInfo:null,asked:false});
+// the room passes to the next player by arrival order (seat order) who is still connected
+function nextHostId(){const ids=Object.keys(st.seats||{}).filter(id=>id!==st.host).sort((a,b)=>st.seats[a]-st.seats[b]);return ids.find(id=>!net.ids||net.ids.has(id))||null}
+function claimHost(){if(!net.on||!st||!st.host||!net.ids||net.ids.has(st.host))return;
+  const ids=Object.keys(st.seats||{}).sort((a,b)=>st.seats[a]-st.seats[b]).filter(id=>net.ids.has(id));
+  if(ids[0]===net.me){st.host=net.me;st.seq=(st.seq||0)+1;builtNp=0;netUi();render();net.push()}}
+function leaveRoom(){if(net.on&&isHost()&&net.ch){const h=nextHostId();if(h){st.host=h;st.seq=(st.seq||0)+1;net.push()}}clearTimeout(net.hostT);
+  if(roomHooks.leave)roomHooks.leave();if(net.ch)net.ch.close();clearTimeout(net.waitT);spinStop();$("npanel").hidden=true;Object.assign(net,{on:false,ch:null,ready:false,ids:null,joinInfo:null,asked:false});
   try{window.history.replaceState(null,"",location.pathname)}catch(e){}$("mode").value="local";builtNp=0;netUi();newGame()}
 const newCode=()=>Array.from({length:5},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join("");
 netEl.mk.onclick=()=>{$("mode").value="net";connect(newCode(),0)};
