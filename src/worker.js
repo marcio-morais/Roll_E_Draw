@@ -77,6 +77,7 @@ export class Room extends DurableObject {
         this.broadcastPeers(null); // now everyone knows which player this socket is
         const saved = await this.ctx.storage.get("state");
         if (saved) try { ws.send(JSON.stringify({ t: "state", p: redact(saved, seatOf(ws, saved.st)) })); } catch {}
+        else try { ws.send(JSON.stringify({ t: "nostate" })); } catch {} // closed (or never created) room
         return;
       }
     }
@@ -96,14 +97,15 @@ export class Room extends DurableObject {
   async webSocketClose(ws) {
     try { ws.close(); } catch {}
     this.broadcastPeers(null);
-    // forget finished rooms after a day without players
-    if (this.ctx.getWebSockets().length <= 1) await this.ctx.storage.setAlarm(Date.now() + 24 * 3600 * 1000);
+    // everyone left: the room closes (a minute of grace, so a page reload does not lose the game)
+    const open = this.ctx.getWebSockets().filter(s => s !== ws && s.readyState === 1).length;
+    if (open === 0) await this.ctx.storage.setAlarm(Date.now() + 60 * 1000);
   }
 
   async webSocketError(ws) { await this.webSocketClose(ws); }
 
   async alarm() {
-    if (this.ctx.getWebSockets().length === 0) await this.ctx.storage.deleteAll();
+    if (this.ctx.getWebSockets().filter(s => s.readyState === 1).length === 0) await this.ctx.storage.deleteAll();
   }
 
   // n: open sockets; ids: client ids connected now (lets the game show which player is offline)
