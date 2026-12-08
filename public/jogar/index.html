@@ -188,7 +188,7 @@ body[data-skin=fliperama] .e:not(.free){filter:drop-shadow(0 0 4px currentColor)
 body[data-skin=fliperama] .dock .die{border:3px solid #ffd23f;border-radius:2px;font-family:"Press Start 2P",monospace;font-size:12px;color:#ffd23f}
 body[data-skin=fliperama] .c3 .f{border:3px solid #ffd23f;border-radius:3px}
 body[data-skin=fliperama] .c3 .f i{border-radius:0}
-@media(prefers-reduced-motion:reduce){.c3,.go{transition:none}}
+@media(prefers-reduced-motion:reduce){.go{transition:none}}
 
 /* themed options menu */
 .mbox{--mbg:#fff;--mink:#1d2230;--msoft:#6b7385;--mline:#e3ddd0;--macc:#0f9e95;--macc2:#7a3cc8;--mon:#fff;--mfont:"Patrick Hand",cursive;--mrad:18px;background:var(--mbg);color:var(--mink);border-radius:var(--mrad);padding:0;width:min(600px,100%);max-height:calc(100% - 16px);overflow:auto;box-shadow:0 24px 60px -20px rgba(0,0,0,.65);position:relative}
@@ -810,6 +810,8 @@ html.sala .home{display:none}
 /* ===== the die: spins while pressed, lands 2 s after the last tap ===== */
 .rollbtn{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .rollbtn.spinning{animation:none!important}
+.rollbtn.spinning .c3{transition:none!important;animation:dspin .6s linear infinite}
+@keyframes dspin{from{transform:rotateX(var(--rx0,0deg)) rotateY(var(--ry0,0deg))}to{transform:rotateX(calc(var(--rx0,0deg) + 360deg)) rotateY(calc(var(--ry0,0deg) + 720deg))}}
 .rollbtn.spinning .cube{transform:scale(1.28)}
 .dock.order .hint{white-space:normal}
 /* ===== score cards: long names end in "…" and never run into the points ===== */
@@ -1319,10 +1321,10 @@ $("c3").innerHTML=[1,2,3,4,5,6].map(v=>`<div class="f" style="transform:${PLACE[
 let shownRoll=0,shownOrd=0;
 const ROLL_MS=1300; // the die keeps spinning; the number only counts this long after the last tap (or after letting go)
 const spin={on:false,hold:false,t:0,raf:0,rx:-20,ry:25,last:0,remote:false,rt:0,g:""};
-function spinStart(remote){spin.remote=!!remote;if(spin.on)return;spin.on=true;const c3=$("c3"),rb=$("roll");rb.classList.add("spinning");c3.style.transition="none";spin.last=performance.now();
-  const step=now=>{const dt=Math.min(50,now-spin.last);spin.last=now;spin.rx+=dt*.62;spin.ry+=dt*.9;c3.style.transform=`rotateX(${spin.rx}deg) rotateY(${spin.ry}deg)`;spin.raf=requestAnimationFrame(step)};
-  spin.raf=requestAnimationFrame(step)}
-function spinStop(){clearTimeout(spin.t);clearTimeout(spin.rt);cancelAnimationFrame(spin.raf);spin.on=spin.hold=spin.remote=false;$("roll").classList.remove("spinning");$("c3").style.transition=""}
+// the spin itself is a CSS animation (runs on the compositor, keeps going even when the page is busy or throttled)
+function spinStart(remote){spin.remote=!!remote;if(spin.on)return;spin.on=true;const c3=$("c3");
+  c3.style.setProperty("--rx0",spin.rx+"deg");c3.style.setProperty("--ry0",spin.ry+"deg");$("roll").classList.add("spinning")}
+function spinStop(){clearTimeout(spin.t);clearTimeout(spin.rt);const was=spin.on;spin.on=spin.hold=spin.remote=false;$("roll").classList.remove("spinning");if(was){spin.rx+=180;spin.ry+=360}}
 // land on face v: keep turning forward to the next angles that show it
 function spinCube(v){const [rx,ry]=ROT[v]||[0,0],up=(cur,base)=>base+360*Math.ceil((cur+300-base)/360);spin.rx=up(spin.rx,rx-20);spin.ry=up(spin.ry,ry+25);
   $("c3").style.transform=`rotateX(${spin.rx}deg) rotateY(${spin.ry}deg)`}
