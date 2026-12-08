@@ -858,6 +858,38 @@ html.sala .home{display:none}
 #over .card p,#over .card small{grid-column:1/-1}
 #quit.ibtn{min-width:64px;min-height:56px;border-radius:16px}
 #over .againnote{grid-column:1/-1;margin:0;font-size:13px}#over .againnote[hidden]{display:none}
+
+/* ===== game fills the screen: dice card fixed at the bottom, the board takes all the room above it ===== */
+.wrap{height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
+.wrap>*{flex:none}
+.wrap>.sheet{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+.wrap>.dock{margin-top:10px}
+.wrap>.ctrl:not(:has(:not(.sp):not([hidden]))){display:none}
+.bwrap{flex:1 1 0;min-height:0;max-height:none;display:flex}
+#board{flex:none;margin:auto;width:auto;max-width:none;max-height:none}
+.sheet .zoom{position:absolute;right:10px;top:10px;margin:0;z-index:4}
+.sheet .zoom button{min-height:34px;min-width:38px;font-size:16px}
+.sheet:has(.zoom:not([hidden])) .status{padding-right:88px}
+@media (min-width:960px) and (min-aspect-ratio:5/4){
+  .wrap{display:grid;height:100vh;height:100dvh;grid-template-columns:minmax(0,1fr) minmax(280px,340px);justify-content:stretch;grid-template-rows:auto auto auto auto 1fr auto;padding:12px 20px}
+  .wrap>.sheet{grid-column:1;grid-row:1/6;max-width:none;max-height:none;height:100%;box-sizing:border-box}
+  .wrap>.dock{grid-column:1;grid-row:6;margin:12px 0 0}
+  #board,.bwrap{max-height:none}
+  /* dice card at the bottom: rolled dice and hint on the left, sum and the 3D die on the right */
+  .dock{grid-template-columns:minmax(0,1fr) auto auto!important;justify-items:stretch;text-align:left;row-gap:6px;padding:10px 16px}
+  .rollbtn{grid-column:3!important;grid-row:1/3!important;width:96px;height:96px}
+  .rollbtn .cube{transform:scale(1.3)}
+  .rollbtn:active:not(:disabled) .cube{transform:scale(1.2)}
+  .dsum{grid-column:2!important;grid-row:1/3!important;font-size:64px}
+  .dock .dice{grid-column:1!important;grid-row:1!important;justify-content:start}
+  .hint{grid-column:1!important;grid-row:2!important;white-space:nowrap;text-align:left}
+}
+@media (min-width:960px) and (min-aspect-ratio:5/4) and (max-height:760px){
+  .rollbtn{width:80px;height:80px}.rollbtn .cube{transform:scale(1.1)}.dsum{font-size:50px}.dock{padding:6px 14px}
+}
+@media (min-width:1700px) and (min-aspect-ratio:5/4) and (min-height:900px){
+  .rollbtn{width:120px;height:120px}.rollbtn .cube{transform:scale(1.6)}.dsum{font-size:80px}
+}
 </style>
 </head>
 <body data-skin="caderno">
@@ -1178,21 +1210,24 @@ function useCard(s,i){ensureCards(s);const p=s.turn;if(!s.hand[p])return false;c
 function drawCard(s){ensureCards(s);const p=s.turn;if(!s.dice||s.done||!s.hand[p]||s.coins[p]==null||s.coins[p]<CARD_COST||s.drawn[p]>=CARD_MAX)return null;
   const c=CARD_IDS[Math.floor(Math.random()*CARD_IDS.length)];s.coins[p]-=CARD_COST;s.drawn[p]++;s.hand[p].push(c);s.cv++;s.cardFx={id:(s.cardFx?.id||0)+1,p,c};return c}
 function fresh(n,mode,names,rule=document.getElementById("rule").value,kinds=null,level="cpu2"){
-  const s={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,mode,names,np:names.length,kinds:kinds||names.map(()=>0),level,turn:0,score:names.map(()=>0),edges:{},boxes:{},last:null,done:false,dice:rule==='dice',diceN:+(typeof document!=='undefined'?document.getElementById("dicen").value:4)||4,roll:null,left:0,coins:names.map(()=>COIN0),hand:names.map(()=>[]),drawn:names.map(()=>0),cv:0,skin:typeof document!=='undefined'?document.getElementById("skin").value:"caderno"};return s;
+  const s={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,mode,names,np:names.length,kinds:kinds||names.map(()=>0),level,turn:0,score:names.map(()=>0),edges:{},boxes:{},last:null,done:false,dice:rule==='dice',diceN:+(typeof document!=='undefined'?document.getElementById("dicen").value:4)||4,roll:null,left:0,coins:names.map(()=>COIN0),hand:names.map(()=>[]),drawn:names.map(()=>0),cv:0,skin:typeof document!=='undefined'?document.getElementById("skin").value:"caderno"};
+  if(typeof document!=='undefined')[s.R,s.C]=boardShape(n,s.dice);return s;
 }
 const key=(t,r,c)=>t+r+","+c;
-function allEdges(n){const a=[];for(let r=0;r<=n;r++)for(let c=0;c<n;c++)a.push(key("h",r,c));for(let r=0;r<n;r++)for(let c=0;c<=n;c++)a.push(key("v",r,c));return a}
+// board is R rows x C columns of squares (older saves and rooms only have n: square board)
+const RC=s=>[s.R||s.n,s.C||s.n];
+function allEdges(R,C){const a=[];for(let r=0;r<=R;r++)for(let c=0;c<C;c++)a.push(key("h",r,c));for(let r=0;r<R;r++)for(let c=0;c<=C;c++)a.push(key("v",r,c));return a}
 function boxSides(r,c){return [key("h",r,c),key("h",r+1,c),key("v",r,c),key("v",r,c+1)]}
-function boxesOf(e,n){const t=e[0],[r,c]=e.slice(1).split(",").map(Number),b=[];
-  if(t==="h"){if(r>0)b.push([r-1,c]);if(r<n)b.push([r,c])}else{if(c>0)b.push([r,c-1]);if(c<n)b.push([r,c])}return b}
+function boxesOf(e,R,C){const t=e[0],[r,c]=e.slice(1).split(",").map(Number),b=[];
+  if(t==="h"){if(r>0)b.push([r-1,c]);if(r<R)b.push([r,c])}else{if(c>0)b.push([r,c-1]);if(c<C)b.push([r,c])}return b}
 const sidesDone=(edges,r,c)=>boxSides(r,c).filter(k=>k in edges).length;
 
 // pure move: returns boxes closed
 function apply(s,e){
   s.edges[e]=s.turn;let closed=0;
-  const shut=[];for(const [r,c] of boxesOf(e,s.n)){if(sidesDone(s.edges,r,c)===4){s.boxes[r+","+c]=s.turn;s.score[s.turn]++;closed++;shut.push(r+","+c)}}
+  const shut=[];for(const [r,c] of boxesOf(e,...RC(s))){if(sidesDone(s.edges,r,c)===4){s.boxes[r+","+c]=s.turn;s.score[s.turn]++;closed++;shut.push(r+","+c)}}
   if(shut.length){s.burst={id:(s.burst?.id||0)+1,keys:shut,e}}
-  s.last=e;s.done=Object.keys(s.boxes).length===s.n*s.n;
+  s.last=e;s.done=Object.keys(s.boxes).length===RC(s)[0]*RC(s)[1];
   const nx=nextSeat(s);
   if(s.dice){s.moved=(s.moved||0)+1;if(closed&&s.coins)s.coins[s.turn]+=closed;s.left--;
     if(closed&&s.left>0&&!s.done)closed+=chainClose(s,shut);
@@ -1205,24 +1240,24 @@ function apply(s,e){
 function chainClose(s,shut){const q=shut.slice(),auto=[],boxAt={};let extra=0;
   while(q.length&&s.left>0&&!s.done){const [r,c]=q.shift().split(",").map(Number);
     for(const [rr,cc] of [[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){if(s.left<=0||s.done)break;
-      if(rr<0||cc<0||rr>=s.n||cc>=s.n||(rr+","+cc) in s.boxes)continue;
+      if(rr<0||cc<0||rr>=RC(s)[0]||cc>=RC(s)[1]||(rr+","+cc) in s.boxes)continue;
       const miss=boxSides(rr,cc).filter(k=>!(k in s.edges));if(miss.length!==1)continue;
       const e=miss[0];s.edges[e]=s.turn;auto.push(e);s.left--;s.moved++;
-      for(const [br,bc] of boxesOf(e,s.n)){const k=br+","+bc;if(!(k in s.boxes)&&sidesDone(s.edges,br,bc)===4){s.boxes[k]=s.turn;s.score[s.turn]++;if(s.coins)s.coins[s.turn]++;extra++;shut.push(k);q.push(k);boxAt[k]=auto.length-1}}
-      s.done=Object.keys(s.boxes).length===s.n*s.n}}
+      for(const [br,bc] of boxesOf(e,...RC(s))){const k=br+","+bc;if(!(k in s.boxes)&&sidesDone(s.edges,br,bc)===4){s.boxes[k]=s.turn;s.score[s.turn]++;if(s.coins)s.coins[s.turn]++;extra++;shut.push(k);q.push(k);boxAt[k]=auto.length-1}}
+      s.done=Object.keys(s.boxes).length===RC(s)[0]*RC(s)[1]}}
   if(auto.length){s.auto={id:(s.auto&&s.auto.id||0)+1,edges:auto,boxes:boxAt};s.last=auto[auto.length-1];if(s.burst)s.burst.e=s.last}
   return extra}
 const clone=s=>JSON.parse(JSON.stringify(s));
 
 // --- computer ---
-function freeEdges(s){return allEdges(s.n).filter(e=>!(e in s.edges))}
-function completes(s,e){return boxesOf(e,s.n).some(([r,c])=>sidesDone(s.edges,r,c)===3)}
-function gives(s,e){return boxesOf(e,s.n).some(([r,c])=>sidesDone(s.edges,r,c)===2)}
+function freeEdges(s){return allEdges(...RC(s)).filter(e=>!(e in s.edges))}
+function completes(s,e){return boxesOf(e,...RC(s)).some(([r,c])=>sidesDone(s.edges,r,c)===3)}
+function gives(s,e){return boxesOf(e,...RC(s)).some(([r,c])=>sidesDone(s.edges,r,c)===2)}
 function giveaway(s,e){ // boxes the next player can take after e (follows chains locally)
-  const ed=Object.assign({},s.edges);ed[e]=1;let count=0;const stack=boxesOf(e,s.n),seen=new Set();
+  const ed=Object.assign({},s.edges);ed[e]=1;let count=0;const stack=boxesOf(e,...RC(s)),seen=new Set();
   while(stack.length){const [r,c]=stack.pop(),k=r+","+c;if(seen.has(k))continue;
     const miss=boxSides(r,c).filter(x=>!(x in ed));if(miss.length!==1)continue;
-    seen.add(k);count++;ed[miss[0]]=1;for(const b of boxesOf(miss[0],s.n))stack.push(b)}
+    seen.add(k);count++;ed[miss[0]]=1;for(const b of boxesOf(miss[0],...RC(s)))stack.push(b)}
   return count;
 }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1279,13 +1314,24 @@ function buildMenuNames(){const np=net.on&&st?st.np:+$("np").value,box=$("mnames
 let zoomPx=0;
 const WIDE=matchMedia("(min-width:960px) and (min-aspect-ratio:5/4)"),FINE=matchMedia("(pointer:fine)");
 addEventListener("resize",()=>{if(st)layoutBoard()});
-function layoutBoard(W){const wrap=$("bwrap"),avail=wrap.clientWidth||320;
-  // wide screens: shrink cells so the whole board fits the screen height (mouse can aim at smaller cells)
-  const fit=Math.min(avail,innerHeight-112),minCell=zoomPx||(WIDE.matches?Math.max(FINE.matches?18:26,Math.min(44,fit/(st.n+1))):Math.max(30,Math.min(44,avail/9)));
-  const need=st.n*minCell+minCell,big=need>avail+2;svg.style.width=big?need+"px":"100%";svg.style.maxWidth=big?"none":"";
-  svg.style.maxHeight=big?"none":"";wrap.classList.toggle("big",big);$("zoom").hidden=!(st.n>8)}
-$("zin").onclick=()=>{const avail=$("bwrap").clientWidth;zoomPx=Math.min(64,(zoomPx||Math.max(30,avail/9))*1.25);render()};
-$("zout").onclick=()=>{const avail=$("bwrap").clientWidth;zoomPx=Math.max(Math.min(30,avail/(st.n+1)),(zoomPx||Math.max(30,avail/9))/1.25);render()};
+// the dice card stays at the bottom of the screen and the board takes all the room above it
+function boardArea(){const w=$("bwrap");return {w:w.clientWidth||innerWidth-40,h:w.clientHeight||innerHeight*.55}}
+const minCellPx=()=>WIDE.matches?(FINE.matches?20:28):30;
+// shape of a new board: about n×n squares laid out like the room it has. Wide screens get more columns
+// (the board grows sideways, and only gets more rows once the columns no longer fit), phones standing up
+// get more rows (the board grows downwards). Online, everyone plays the host's shape.
+function boardShape(n,dice){const dk=$("dock"),was=dk.hidden;dk.hidden=!dice;const a=boardArea();dk.hidden=was;
+  const T=n*n,ar=Math.max(.3,Math.min(4,a.w/Math.max(1,a.h))),lo=Math.min(3,n);
+  const maxC=Math.max(lo,Math.floor(a.w/minCellPx()-PAD*2/GAP));
+  const C=Math.max(lo,Math.min(maxC,Math.round(Math.sqrt(T*ar))));
+  return [Math.max(lo,Math.round(T/C)),C]}
+function layoutBoard(){const wrap=$("bwrap"),a=boardArea(),[R,C]=RC(st),W=PAD*2+C*GAP,H=PAD*2+R*GAP;
+  let cell=zoomPx||Math.min(160,GAP*Math.min(a.w/W,a.h/H));const fits=cell;cell=Math.max(cell,zoomPx?0:minCellPx());
+  const k=cell/GAP,big=W*k>a.w+2||H*k>a.h+2;
+  svg.style.width=Math.floor(W*k)+"px";svg.style.height=Math.floor(H*k)+"px";svg.style.maxWidth="none";svg.style.maxHeight="none";
+  wrap.classList.toggle("big",big);$("zoom").hidden=!(big||zoomPx||fits<40);layoutBoard.fit=fits}
+$("zin").onclick=()=>{zoomPx=Math.min(72,(zoomPx||layoutBoard.fit||36)*1.25);render()};
+$("zout").onclick=()=>{const f=layoutBoard.fit||30;zoomPx=(zoomPx||f)/1.25;if(zoomPx<=f*1.01)zoomPx=0;render()};
 
 // --- themes ---
 const SKIN_NAMES={caderno:"Caderno",neon:"Neon",lousa:"Lousa",espaco:"Missão espacial",pirata:"Mapa do tesouro",floresta:"Clareira na floresta",doces:"Loja de doces",oceano:"Fundo do mar",fliperama:"Fliperama",magico:"Mágico"};
@@ -1447,27 +1493,27 @@ function cpuCards(){if(!st.dice||st.done)return false;ensureCards(st);const p=st
 function playCard(used){if(!sfx.on)return;const a=audio();if(!a||a.state!=="running")return;const t=a.currentTime;
   (used?[660,880,1320]:[523,659,784,1047]).forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.07);g.gain.linearRampToValueAtTime(.12,t+i*.07+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.07+.35);o.connect(g).connect(a.destination);o.start(t+i*.07);o.stop(t+i*.07+.4)})}
 function render(){
-  const n=st.n,W=PAD*2+n*GAP;
-  svg.setAttribute("viewBox",`0 0 ${W} ${W}`);
-  layoutBoard(W);
+  const [R,C]=RC(st),W=PAD*2+C*GAP,H=PAD*2+R*GAP;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  layoutBoard();
   let h="",ink="";
-  const rb=$("roughb");if(rb){rb.setAttribute("x",-20);rb.setAttribute("y",-20);rb.setAttribute("width",W+40);rb.setAttribute("height",W+40)}
+  const rb=$("roughb");if(rb){rb.setAttribute("x",-20);rb.setAttribute("y",-20);rb.setAttribute("width",W+40);rb.setAttribute("height",H+40)}
   document.body.dataset.skin=st.skin||"caderno";document.body.classList.toggle("dicemode",!!st.dice);if(st.dice)ensureCards(st);setScene();$("skin").value=st.skin||"caderno";
-  if((st.skin||"caderno")==="caderno")for(let r=0;r<=n;r++){const y=PAD+r*GAP;h+=`<line class="rule" x1="-600" y1="${y}" x2="${W+600}" y2="${y}"/>`}
-  const newBoxes=new Set(st.last?boxesOf(st.last,n).map(([r,c])=>r+","+c):[]);
+  if((st.skin||"caderno")==="caderno")for(let r=0;r<=R;r++){const y=PAD+r*GAP;h+=`<line class="rule" x1="-600" y1="${y}" x2="${W+600}" y2="${y}"/>`}
+  const newBoxes=new Set(st.last?boxesOf(st.last,R,C).map(([r,c])=>r+","+c):[]);
   const ak=st.auto&&st.auto.edges&&st.auto.edges.includes(st.last)?st.gid+":"+st.auto.id:"",autoNow=ak&&ak!==shownAuto;if(ak)shownAuto=ak;
   const autoE=autoNow?st.auto.edges:[],autoB=autoNow?st.auto.boxes||{}:{};
   for(const k in st.boxes){const [r,c]=k.split(",").map(Number),p=st.boxes[k],x=PAD+c*GAP,y=PAD+r*GAP;
     const ad=k in autoB?` style="--d:${(autoB[k]*.35+.3).toFixed(2)}s"`:"";h+=`<g class="${ad?"autobox":""}"${ad}>`;
     h+=`<rect class="box${newBoxes.has(k)?" new":""}" x="${x+3}" y="${y+3}" width="${GAP-6}" height="${GAP-6}" rx="4" fill="${col(p)}" opacity=".16"/>${SK().mark?SK().mark(x+GAP/2,y+GAP/2,col(p)):`<text class="ini" x="${x+GAP/2}" y="${y+GAP/2+2}" fill="${col(p)}">${esc(initial(p))}</text>`}`+"</g>"}
   const myTurnHuman=!st.done&&PH(st)==="play"&&!(st.dice&&st.left<=0)&&!(cpuTurn())&&!(net.on&&(net.seat!==st.turn||!net.ready));
-  for(const e of allEdges(n)){const [x1,y1,x2,y2]=pos(e),own=st.edges[e];
+  for(const e of allEdges(R,C)){const [x1,y1,x2,y2]=pos(e),own=st.edges[e];
     if(own===undefined){
       const hz=y1===y2,a=hz?[x1+8,y1,x2-8,y2]:[x1,y1+8,x2,y2-8];
       h+=`<g style="--c:${col(st.turn)}">${myTurnHuman?`<line class="hit" data-e="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`:""}<line class="e free" x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}"/></g>`;
     }else{const ai=autoE.indexOf(e);ink+=`<line class="e${ai>=0?" auto":e===st.last?" last":""}" style="${ai>=0?`--d:${(ai*.35).toFixed(2)}s;`:""}stroke:${col(own)};color:${col(own)}${SK().dash?";stroke-dasharray:"+SK().dash:""}${SK().sw?";stroke-width:"+SK().sw:""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}}
   h+=`<g class="ink">${ink}</g>`;
-  for(let r=0;r<=n;r++)for(let c=0;c<=n;c++)h+=SK().dot?SK().dot(PAD+c*GAP,PAD+r*GAP):`<circle cx="${PAD+c*GAP}" cy="${PAD+r*GAP}" r="6" fill="var(--dot)"/>`;
+  for(let r=0;r<=R;r++)for(let c=0;c<=C;c++)h+=SK().dot?SK().dot(PAD+c*GAP,PAD+r*GAP):`<circle cx="${PAD+c*GAP}" cy="${PAD+r*GAP}" r="6" fill="var(--dot)"/>`;
   const bk=st.burst&&st.burst.e===st.last?st.burst.id+":"+st.last:"";let booms=[];if(bk&&bk!==shownBurst){shownBurst=bk;booms=st.burst.keys;playBoom()}
   svg.innerHTML=h;
   for(const k of booms){const [r,c]=k.split(",").map(Number);boom(PAD+c*GAP+GAP/2,PAD+r*GAP+GAP/2,colorOf(st.boxes[k])||"#ffd23f")}
@@ -1492,7 +1538,7 @@ function render(){
   if(st.done){const guest=net.on&&!isHost();$("again").disabled=guest;$("againnote").hidden=!guest}
   if(st.done&&winShown!==(st.gid||"g")+st.score.join("-")){winShown=(st.gid||"g")+st.score.join("-");const best=Math.max(...st.score),cs=getComputedStyle(svg),cols=st.score.map((v,i)=>v===best?colorOf(i):"").filter(Boolean);
     setTimeout(()=>fireworks(cols.length?cols:["#ffd23f"]),350)}
-  if(st.done){const best=Math.max(...st.score),win=st.score.map((v,i)=>v===best?i:-1).filter(i=>i>=0);$("win").textContent=win.length>1?"Empate: "+win.map(i=>st.names[i]).join(" e ")+"!":`${st.names[win[0]]} venceu!`;$("winsub").textContent=st.score.map((v,i)=>`${st.names[i]} ${v}`).join(" · ")+` · ${st.n}×${st.n}`;$("win").style.color=win.length>1?"var(--ink)":col(win[0])}
+  if(st.done){const best=Math.max(...st.score),win=st.score.map((v,i)=>v===best?i:-1).filter(i=>i>=0);$("win").textContent=win.length>1?"Empate: "+win.map(i=>st.names[i]).join(" e ")+"!":`${st.names[win[0]]} venceu!`;$("winsub").textContent=st.score.map((v,i)=>`${st.names[i]} ${v}`).join(" · ")+` · ${RC(st)[1]}×${RC(st)[0]}`;$("win").style.color=win.length>1?"var(--ink)":col(win[0])}
 }
 function esc(t){return String(t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 const isCpu=()=>!!(st.kinds&&st.kinds.some(k=>k));
@@ -1532,7 +1578,7 @@ svg.addEventListener("click",ev=>{if(drag.suppress)return;const t=ev.target.clos
 // --- drag a finger from one dot to a neighbour to draw the line ---
 const drag={on:false,from:null,moved:false,line:null,suppress:false};
 function svgPt(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}}
-function nearDot(pt,maxD){const c=Math.round((pt.x-PAD)/GAP),r=Math.round((pt.y-PAD)/GAP);if(r<0||c<0||r>st.n||c>st.n)return null;
+function nearDot(pt,maxD){const c=Math.round((pt.x-PAD)/GAP),r=Math.round((pt.y-PAD)/GAP);if(r<0||c<0||r>RC(st)[0]||c>RC(st)[1])return null;
   const dx=pt.x-(PAD+c*GAP),dy=pt.y-(PAD+r*GAP);return Math.hypot(dx,dy)<=maxD?{r,c}:null}
 function edgeBetween(a,b){if(!a||!b)return null;if(a.r===b.r&&Math.abs(a.c-b.c)===1)return key("h",a.r,Math.min(a.c,b.c));if(a.c===b.c&&Math.abs(a.r-b.r)===1)return key("v",Math.min(a.r,b.r),a.c);return null}
 svg.addEventListener("pointerdown",ev=>{const d=svg.querySelector(".hit")?nearDot(svgPt(ev),GAP*.32):null;
@@ -1760,7 +1806,10 @@ function buildChips(){for(const g of GROUPS){const el=$(g.id);if(!el)continue;
   el.innerHTML=g.opts.map(o=>g.tiles?`<button type="button" class="tile" data-v="${o.v}" aria-pressed="false">${tilePreview(o.v)}${esc(o.label)}</button>`:
     `<button type="button" class="chip${g.pip?" pip":""}" data-v="${o.v}" aria-pressed="false">${o.ic?ICON[o.ic]:""}${esc(o.label)}</button>`).join("");
   el.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const s=$(g.sel);if(s.value===b.dataset.v)return;s.value=b.dataset.v;s.dispatchEvent(new Event("change"));syncChips()}}}
-function syncChips(){for(const g of GROUPS){const el=$(g.id);if(!el)continue;const s=$(g.sel);
+function syncChips(){const sz=$("g-size"),dice=$("rule").value==="dice";
+  // size chips show the board this screen gets (the board being played keeps its own shape)
+  if(sz)sz.querySelectorAll("button").forEach(b=>{const [R,C]=st&&String(st.n)===b.dataset.v?RC(st):boardShape(+b.dataset.v,dice);b.textContent=C+"×"+R});
+  for(const g of GROUPS){const el=$(g.id);if(!el)continue;const s=$(g.sel);
   el.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===s.value));b.disabled=s.disabled})}
   $("g-dicen-wrap").hidden=$("rule").value!=="dice";$("g-np").hidden=typeof net!=="undefined"&&net.on;
   buildMenuNames()}
@@ -1768,7 +1817,7 @@ buildChips();
 
 // --- options menu ---
 const menu=$("menu");let menuBack=null;
-function summary(){const sz=st.n+" × "+st.n,md=(st.np||2)+" jogadores"+(st.mode==="net"?" online":""),
+function summary(){const sz=RC(st)[1]+" × "+RC(st)[0],md=(st.np||2)+" jogadores"+(st.mode==="net"?" online":""),
   rl=st.dice?"com dado "+(st.diceN||4)+"×":"regra normal",sk=SKIN_NAMES[st.skin||"caderno"];
   $("sum").textContent=[sz,md,rl,sk].join(" · ")}
 function openMenu(){menuBack=document.activeElement;
