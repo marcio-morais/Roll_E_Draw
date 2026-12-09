@@ -871,24 +871,13 @@ html.sala .home{display:none}
 .sheet .zoom button{min-height:34px;min-width:38px;font-size:16px}
 .sheet:has(.zoom:not([hidden])) .status{padding-right:88px}
 @media (min-width:960px) and (min-aspect-ratio:5/4){
+  /* wide screens: board takes the full height on the left; dice card fixed at the bottom of the right column */
   .wrap{display:grid;height:100vh;height:100dvh;grid-template-columns:minmax(0,1fr) minmax(280px,340px);justify-content:stretch;grid-template-rows:auto auto auto auto 1fr auto;padding:12px 20px}
-  .wrap>.sheet{grid-column:1;grid-row:1/6;max-width:none;max-height:none;height:100%;box-sizing:border-box}
-  .wrap>.dock{grid-column:1;grid-row:6;margin:12px 0 0}
+  .wrap>.sheet{grid-column:1;grid-row:1/-1;max-width:none;max-height:none;height:100%;box-sizing:border-box}
+  .wrap>.net{grid-row:3}
+  .wrap>.ctrl{grid-row:4}
+  .wrap>.dock{grid-column:2;grid-row:6;margin:12px 0 0;align-self:end}
   #board,.bwrap{max-height:none}
-  /* dice card at the bottom: rolled dice and hint on the left, sum and the 3D die on the right */
-  .dock{grid-template-columns:minmax(0,1fr) auto auto!important;justify-items:stretch;text-align:left;row-gap:6px;padding:10px 16px}
-  .rollbtn{grid-column:3!important;grid-row:1/3!important;width:96px;height:96px}
-  .rollbtn .cube{transform:scale(1.3)}
-  .rollbtn:active:not(:disabled) .cube{transform:scale(1.2)}
-  .dsum{grid-column:2!important;grid-row:1/3!important;font-size:64px}
-  .dock .dice{grid-column:1!important;grid-row:1!important;justify-content:start}
-  .hint{grid-column:1!important;grid-row:2!important;white-space:nowrap;text-align:left}
-}
-@media (min-width:960px) and (min-aspect-ratio:5/4) and (max-height:760px){
-  .rollbtn{width:80px;height:80px}.rollbtn .cube{transform:scale(1.1)}.dsum{font-size:50px}.dock{padding:6px 14px}
-}
-@media (min-width:1700px) and (min-aspect-ratio:5/4) and (min-height:900px){
-  .rollbtn{width:120px;height:120px}.rollbtn .cube{transform:scale(1.6)}.dsum{font-size:80px}
 }
 </style>
 </head>
